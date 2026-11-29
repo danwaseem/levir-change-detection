@@ -1,0 +1,4 @@
+split,expected_pairs,valid_pairs,changed_pixels,unchanged_pixels,total_pixels,changed_pct,unchanged_pct,masks_with_nonbinary_values
+train,445,445,21412971,445203349,466616320,4.58898887,95.41101113,24
+val,64,64,2816268,64292596,67108864,4.19656634,95.80343366,3
+test,128,128,6837404,127380324,134217728,5.09426296,94.90573704,5
