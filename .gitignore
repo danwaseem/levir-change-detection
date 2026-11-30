@@ -50,3 +50,13 @@ __pycache__/
 
 # Internal team checklist image (not for the public repo)
 /docs/report_gaps_table.png
+
+# Editor, OS and tool leftovers
+*.swp
+*.swo
+*~
+Thumbs.db
+*.log
+.coverage
+htmlcov/
+.ruff_cache/
