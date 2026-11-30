@@ -1,0 +1,9 @@
+# Treat figures, papers and slides as binary so git never tries to diff or
+# rewrite line endings inside them.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.pdf  binary
+*.pptx binary
+*.docx binary
+*.pt   binary
