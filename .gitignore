@@ -60,3 +60,7 @@ Thumbs.db
 .coverage
 htmlcov/
 .ruff_cache/
+
+# Course writeups kept on disk only (see e3a55c8)
+/docs/progress_report.pdf
+/docs/progress_report.docx
