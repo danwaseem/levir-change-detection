@@ -5,9 +5,13 @@
     "workdir_in_configs": "/app/dl",
     "accelerator": "CUDA",
     "evidence": "results/experiments/full_*/config.json PROJECT_ROOT=/app/dl; batch-1 latency and ~50 min/run timings in summary.json",
-    "gpu_sku": "Not retained in committed summary.json files (checkpoints gitignored). Fill if recovered from lab logs.",
-    "cuda_version": "Not retained in committed artifacts.",
-    "torch_version_training": "Not retained in committed summary.json (stored inside best_model.pt only)."
+    "gpu_sku": "NVIDIA GeForce RTX 4090",
+    "cuda_version": "12.1 (PyTorch CUDA build)",
+    "torch_version_training": "2.5.1+cu121",
+    "gpu_memory_mib": 24564,
+    "python_version_training": "3.10.22",
+    "nvidia_driver_version": "610.47.03",
+    "environment_details_source": "Recovered from the original GPU Lab terminal logs and training environment checks; not inferred from config.json."
   },
   "artifact_verification_host": {
     "hostname_os": "Darwin 25.2.0 (arm64)",
