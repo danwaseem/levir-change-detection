@@ -1,0 +1,222 @@
+{
+  "generated_from": "results/ artifacts; regenerate with collect_deck_data.py",
+  "locked_run": "full_unet_bce_aug_seed1511_tile256",
+  "splits": {
+    "train": {
+      "pairs": 445,
+      "changed_pct": 4.59,
+      "tiles": 7120
+    },
+    "val": {
+      "pairs": 64,
+      "changed_pct": 4.2,
+      "tiles": 1024
+    },
+    "test": {
+      "pairs": 128,
+      "changed_pct": 5.09,
+      "tiles": 2048
+    }
+  },
+  "absdiff": {
+    "f1": 0.129,
+    "threshold": 0.4,
+    "precision": 0.096,
+    "recall": 0.193
+  },
+  "principal": {
+    "FC-EF": {
+      "f1": {
+        "mean": 0.7185,
+        "sd": 0.014,
+        "n": 3,
+        "values": [
+          0.7261,
+          0.7024,
+          0.727
+        ],
+        "seeds": [
+          42,
+          123,
+          1511
+        ]
+      },
+      "runs": [
+        {
+          "seed": 42,
+          "f1": 0.727,
+          "iou": 0.571,
+          "p": 0.707,
+          "r": 0.748
+        },
+        {
+          "seed": 123,
+          "f1": 0.726,
+          "iou": 0.57,
+          "p": 0.753,
+          "r": 0.701
+        },
+        {
+          "seed": 1511,
+          "f1": 0.702,
+          "iou": 0.541,
+          "p": 0.734,
+          "r": 0.673
+        }
+      ]
+    },
+    "FC-Siam-diff": {
+      "f1": {
+        "mean": 0.5435,
+        "sd": 0.0551,
+        "n": 3,
+        "values": [
+          0.5208,
+          0.5033,
+          0.6063
+        ],
+        "seeds": [
+          42,
+          123,
+          1511
+        ]
+      },
+      "runs": [
+        {
+          "seed": 42,
+          "f1": 0.606,
+          "iou": 0.435,
+          "p": 0.608,
+          "r": 0.604
+        },
+        {
+          "seed": 123,
+          "f1": 0.521,
+          "iou": 0.352,
+          "p": 0.941,
+          "r": 0.36
+        },
+        {
+          "seed": 1511,
+          "f1": 0.503,
+          "iou": 0.336,
+          "p": 0.673,
+          "r": 0.402
+        }
+      ]
+    }
+  },
+  "singles": {
+    "FC-Siam-conc": {
+      "f1": 0.773,
+      "iou": 0.63,
+      "p": 0.836,
+      "r": 0.719,
+      "params": 563889,
+      "latency_ms": 2.84,
+      "minutes": 48.4
+    },
+    "FC-EF BCE": {
+      "f1": 0.778,
+      "iou": 0.636,
+      "p": 0.751,
+      "r": 0.806,
+      "params": 483169,
+      "latency_ms": 1.37,
+      "minutes": 50.7
+    },
+    "FC-EF BCE+Dice": {
+      "f1": 0.702,
+      "iou": 0.541,
+      "p": 0.734,
+      "r": 0.673,
+      "params": 483169,
+      "latency_ms": 1.51,
+      "minutes": 63.1
+    },
+    "FC-EF no-aug": {
+      "f1": 0.745,
+      "iou": 0.594,
+      "p": 0.764,
+      "r": 0.727,
+      "params": 483169,
+      "latency_ms": 1.38,
+      "minutes": 29.1
+    },
+    "FC-Siam-diff": {
+      "f1": 0.503,
+      "iou": 0.336,
+      "p": 0.673,
+      "r": 0.402,
+      "params": 482737,
+      "latency_ms": 2.13,
+      "minutes": 46.5
+    }
+  },
+  "locked": {
+    "f1": 0.78,
+    "iou": 0.639,
+    "precision": 0.77,
+    "recall": 0.79,
+    "boundary_f1": 0.356,
+    "accuracy": 0.977,
+    "n_tiles": 2048,
+    "params": 483169,
+    "ci": [
+      0.77,
+      0.7891
+    ],
+    "ci_draws": 10000,
+    "test_set_touched": true,
+    "retuned_after_test": false
+  },
+  "confusion": {
+    "tp": 5403787,
+    "fp": 1617437,
+    "fn": 1433617,
+    "tn": 125762887,
+    "total": 134217728,
+    "fp_rate_pct": 1.27,
+    "recall_pct": 79.0
+  },
+  "strata": {
+    "empty_n": 1113,
+    "empty_fa_pct": 19.1,
+    "empty_fa_n": 212,
+    "small_n": 61,
+    "small_f1": 0.088,
+    "small_recall": 0.129,
+    "large_n": 874,
+    "large_f1": 0.79,
+    "all_pooled_f1": 0.78,
+    "all_mean_tile_f1": 0.297,
+    "zero_f1_tiles": 1211,
+    "zero_f1_pct": 59.1
+  },
+  "compute": {
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu_mem_mib": 24564,
+    "cuda": "12.1 (PyTorch CUDA build)",
+    "torch": "2.5.1+cu121",
+    "python": "3.10.22",
+    "n_runs": 9,
+    "total_minutes": 431.0,
+    "gpu_hours": 7.2,
+    "mean_minutes": 47.9,
+    "min_minutes": 29.1,
+    "max_minutes": 67.3
+  },
+  "e9": {
+    "h_train": 0.186,
+    "ln2": 0.693,
+    "measured_ep1_bce": 0.163,
+    "dice_component": 0.88,
+    "ep1_val_f1": 0.524
+  },
+  "threshold_grid": {
+    "low": 0.3,
+    "high": 0.7,
+    "floor_hits": 8,
+    "n_runs": 9
+  }
+}

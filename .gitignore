@@ -65,3 +65,6 @@ Thumbs.db
 .coverage
 htmlcov/
 .ruff_cache/
+# Deck PDF is a build output of the .pptx; export it from PowerPoint at submission time.
+/presentation/LEVIR_Change_Detection_DATA255.pdf
+/presentation/node_modules
