@@ -1,7 +1,7 @@
 # Shortcuts for the common checks. None of these retrain models or touch the test set.
 PY ?= python3
 
-.PHONY: help test verify aggregate seeds confusion check
+.PHONY: help test verify aggregate seeds confusion initloss check
 
 help:
 	@echo "make test       run the unit/smoke tests"
@@ -9,6 +9,7 @@ help:
 	@echo "make aggregate  rebuild results/comparison_table.md from summaries"
 	@echo "make seeds      print mean +/- sample SD per configuration"
 	@echo "make confusion  print the locked-test pixel confusion matrix"
+	@echo "make initloss   check epoch-1 loss against the class-balance references (E9)"
 	@echo "make check      test + verify"
 
 test:
@@ -25,5 +26,8 @@ seeds:
 
 confusion:
 	$(PY) scripts/locked_test_confusion_matrix.py
+
+initloss:
+	$(PY) scripts/initial_loss_check.py
 
 check: test verify

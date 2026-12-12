@@ -38,6 +38,27 @@ def test_single_seed_rows_have_no_sd():
     assert all(r["best_val_f1_sd"] is None for r in single)
 
 
+def test_bernoulli_entropy_matches_known_points():
+    mod = _load("initial_loss_check")
+    assert mod.bernoulli_entropy(0.5) == pytest.approx(mod.UNINFORMED_BCE)
+    assert mod.bernoulli_entropy(0.0459) == pytest.approx(0.1862, abs=5e-4)
+    for bad in (0.0, 1.0, -0.1):
+        with pytest.raises(ValueError):
+            mod.bernoulli_entropy(bad)
+
+
+def test_initial_loss_check_passes_on_saved_artifacts():
+    mod = _load("initial_loss_check")
+    result = mod.check()
+    # Change rates are recomputed from pixel counts, not read from the report.
+    assert result["change_rates"]["train"] == pytest.approx(0.0459, abs=5e-5)
+    assert result["change_rates"]["test"] == pytest.approx(0.0509, abs=5e-5)
+    # The measured first epoch beats the best constant predictor.
+    assert result["bce_run"]["train_loss"] < result["constant_predictor_bce"]["train"]
+    assert result["dice_component"] == pytest.approx(0.8801, abs=5e-4)
+    assert result["all_passed"], [c for c in result["checks"] if not c["passed"]]
+
+
 def test_confusion_matrix_matches_locked_summary():
     mod = _load("locked_test_confusion_matrix")
     c = mod.confusion_counts()

@@ -46,6 +46,11 @@ __pycache__/
 # Course writeups kept on disk only
 /report/DATA255_BuildSafeVision_IEEE.pdf
 /report/DATA255_BuildSafeVision_IEEE.docx
+# LaTeX build of the IEEE report: source is report_ieee.tex, output is not tracked.
+/report/report_ieee.pdf
+/report/*.aux
+/report/*.out
+/report/*.synctex.gz
 /docs/progress-report-week-3-4/*.pdf
 
 # Internal team checklist image (not for the public repo)
@@ -60,3 +65,6 @@ Thumbs.db
 .coverage
 htmlcov/
 .ruff_cache/
+# Deck PDF is a build output of the .pptx; export it from PowerPoint at submission time.
+/presentation/LEVIR_Change_Detection_DATA255.pdf
+/presentation/node_modules

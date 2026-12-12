@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build the DATA 255 LEVIR-CD report in IEEE two-column Word format.
+"""Build the DATA 255 LEVIR-CD final report in IEEE two-column Word format.
 
-Same pattern as data266-lab2-team05/report/build_ieee_report.py:
-create DOCX first (Times New Roman, two-column), then export PDF with Word.
+Creates the DOCX (Times New Roman, two-column), then export to PDF with Word
+or LibreOffice. Content is kept in step with report/report.md; every number
+traces to an artifact under results/ (see docs/REPORT_NUMBERS.md).
 """
-
 from pathlib import Path
 
 from docx import Document
@@ -237,6 +237,577 @@ def table_title(doc, text, before=8, after=2):
     P(doc, text, size=8, bold=True, align="center", before=before, after=after, center=True)
 
 
+
+
+ABSTRACT = (
+    "Building change detection from bi-temporal satellite imagery is hard because "
+    "illumination, vegetation, and sensor variation mimic structural change while real "
+    "construction or demolition covers only about 5% of pixels. We evaluate early-fusion "
+    "against Siamese late-fusion U-Nets for binary building-change segmentation on "
+    "LEVIR-CD under a single matched protocol. We reimplement the Daudt triad (FC-EF, "
+    "FC-Siam-diff, FC-Siam-conc) in one PyTorch package, score a non-learned absolute "
+    "RGB-difference reference on the same tiles and metrics, and run a nine-run GPU matrix "
+    "with three seeds on the principal comparison plus one-factor loss and augmentation "
+    "ablations. The primary metric, change-class F1 at threshold 0.5, was fixed in the "
+    "project proposal before any run. Selection used validation only; the test split was "
+    "frozen on 2026-11-08 and read once. FC-EF reaches mean validation F1 0.718 +/- 0.014 "
+    "under BCE+Dice over three seeds, FC-Siam-diff 0.543 +/- 0.055, and FC-Siam-conc 0.773 "
+    "on one seed; absolute difference reaches 0.129. BCE-only FC-EF is strongest on "
+    "validation (0.778) and scores locked test F1 0.780, IoU 0.639, with a 10,000-draw "
+    "tile-bootstrap 95% interval of [0.770, 0.789]. At width base=16 neither Siamese late "
+    "fusion nor the added Dice term beats early fusion, so both stated hypotheses are not "
+    "supported. Stratified analysis shows where the score comes from: tiles with more than "
+    "256 changed pixels reach pooled F1 0.790, tiles with 1-256 changed pixels reach 0.088, "
+    "and 19.0% of empty tiles carry a false alarm."
+)
+
+INDEX_TERMS = (
+    "change detection, remote sensing, U-Net, Siamese networks, LEVIR-CD, "
+    "semantic segmentation, class imbalance"
+)
+
+
+def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
+               table_title, add_table, P):
+
+    # ---------------------------------------------------------------- I
+    heading(doc, "I.  INTRODUCTION")
+    body(doc,
+         "Urban mapping needs construction and demolition signals, not every brightness "
+         "shift between two satellite dates. Shadows, vegetation, seasonal color, and "
+         "sensor conditions all look like change even when no building moved. We treat the "
+         "task as dense binary segmentation over a registered before/after pair: every "
+         "pixel is change or no-change.", indent=False)
+    body(doc,
+         "Research question. Holding the official splits, 256x256 tiles, optimizer, "
+         "schedule, and metrics fixed, does a shared-encoder Siamese U-Net beat a "
+         "six-channel early-fusion U-Net (FC-EF) on building-change F1, and how do loss "
+         "choice and paired geometric augmentation change accuracy and compute?")
+    body(doc,
+         "Hypotheses, both registered in the proposal before any run. (H1) FC-Siam-diff "
+         "improves change-class F1 and IoU over FC-EF by comparing dates in feature space, "
+         "possibly at higher inference cost. (H2) BCE+Dice finds rare change pixels better "
+         "than BCE alone. Success means honest evidence for or against these claims on a "
+         "controlled course budget, not an operational monitor.")
+    body(doc,
+         "Contribution. We deliver one shared PyTorch codebase covering the Daudt triad on "
+         "LEVIR-CD, a scored non-learned reference, a nine-run GPU matrix with three seeds "
+         "on the principal comparison, a dataset audit that names questionable samples, "
+         "freeze-before-test discipline enforced in code, stratified error analysis with "
+         "four named failure modes, an independent first-epoch loss verification, and a "
+         "cross-member artifact reproduction check. All of it is public.")
+    body(doc,
+         "Scope. This is a controlled course question answered with mixed evidence. We do "
+         "not claim state-of-the-art LEVIR numbers, STANet reproduction, or readiness for "
+         "city-scale monitoring. Section VIII lists the claims we explicitly do not make. "
+         "Every number below comes from an executed run archived under results/.")
+
+    table_title(doc, "TABLE I.  PROJECT AT A GLANCE")
+    add_table(doc, ["Item", "Our choice"], [
+        ["Task", "Binary building-change segmentation"],
+        ["Data", "LEVIR-CD (637 pairs, Texas VHR, 0.5 m/px)"],
+        ["Reference", "Absolute RGB difference (val F1 0.129)"],
+        ["Strong baseline", "FC-EF 6-ch U-Net (base=16, 483,169 par.)"],
+        ["Investigation", "FC-Siam-diff / FC-Siam-conc"],
+        ["Pretrained weights", "None. All nets trained from scratch"],
+        ["LR schedule", "None. Constant Adam 1e-3 throughout"],
+        ["Primary metric", "Change-class F1 @ 0.5 (fixed in proposal)"],
+        ["Test policy", "Frozen 2026-11-08, read once, no retuning"],
+        ["Main result", "Locked test F1 0.780 (FC-EF + BCE)"],
+        ["H1 / H2", "Neither supported at this width"],
+    ], [1500, 3500], font_size=7, compact=True)
+
+    # ---------------------------------------------------------------- II
+    heading(doc, "II.  RELATED WORK AND REUSE BOUNDARY")
+    body(doc,
+         "Chen and Shi released LEVIR-CD together with STANet and popularized change-class "
+         "F1 for building change detection [1], [4]. The dataset holds 637 very-high-"
+         "resolution Google Earth pairs (1024x1024, 0.5 m/pixel, Texas) with more than 31k "
+         "labeled change instances. We use their data, their official split, and their "
+         "F1-first metric style, but we do not rebuild STANet attention or its "
+         "batch-balanced contrastive loss.", indent=False)
+    body(doc,
+         "U-Net is the standard encoder-decoder for dense labels [2]. Daudt et al. compared "
+         "FC-EF, FC-Siam-diff, and FC-Siam-conc for change detection [3]; those three "
+         "designs are the architectures we reimplement. Transformer models such as BIT and "
+         "ChangeFormer raise the public LEVIR ceiling with heavier backbones [7], [8], and "
+         "Open-CD tables with the change-detection reality check place typical FC-style "
+         "scores near 0.81-0.86 under far richer schedules [5], [6]. Those numbers are "
+         "context only and are not comparable to ours: our nets use width base=16 "
+         "(0.48-0.56M parameters), train from scratch, and get at most 30 epochs.")
+    body(doc,
+         "Because changed pixels are rare, we study BCE against BCE+Dice, following the "
+         "Dice-overlap objective popularized for imbalanced segmentation [9]. Table II "
+         "separates what we reused from what the team wrote, as required for an honest "
+         "contribution claim.")
+
+    table_title(doc, "TABLE II.  REUSED COMPONENTS VS. TEAM-WRITTEN CODE")
+    add_table(doc, ["Component", "Origin"], [
+        ["LEVIR-CD imagery and masks", "Reused, dataset [1]"],
+        ["FC-EF / Siam-diff / Siam-conc designs", "Reused, concepts [3]"],
+        ["U-Net encoder-decoder pattern", "Reused, concept [2]"],
+        ["Soft-Dice objective", "Reused, concept [9]"],
+        ["PyTorch, NumPy, Pillow, Matplotlib", "Reused, libraries"],
+        ["All model code (models.py)", "Team-written"],
+        ["Losses, dataloader, tiling, augmentation", "Team-written"],
+        ["Metrics, boundary F1, strata, bootstrap", "Team-written"],
+        ["Dataset audit and leakage check", "Team-written"],
+        ["Training loop, early stop, freeze gate", "Team-written"],
+        ["Abs-difference reference and its sweep", "Team-written"],
+        ["Pretrained weights of any kind", "Not used"],
+    ], [3100, 1900], font_size=7, compact=True)
+
+    # ---------------------------------------------------------------- III
+    heading(doc, "III.  DATASET, AUDIT, AND EVALUATION PROTOCOL")
+
+    subhead(doc, "A.  Source, license, and targets")
+    body(doc,
+         "LEVIR-CD [1] provides binary building construction and demolition masks for "
+         "academic use under Google Earth imagery terms; we use the public release hosted "
+         "by the authors, accessed September 2026, and redistribute no imagery. The target "
+         "is a per-pixel binary label: 1 where a building appeared or disappeared between "
+         "the two dates, 0 everywhere else. Masks are binarized at intensity >= 128. The "
+         "official pair split is 445 train / 64 val / 128 test. We cut each 1024x1024 pair "
+         "into 16 non-overlapping 256x256 tiles only after the pair has been assigned to a "
+         "split, so the split is grouped by pair and no tile from one pair can appear in "
+         "two splits (Table III).", indent=False)
+
+    table_title(doc, "TABLE III.  SPLITS AND CLASS BALANCE")
+    add_table(doc, ["Split", "Pairs", "Tiles", "Changed px", "Role"], [
+        ["Train", "445", "7,120", "4.59%", "Learn weights"],
+        ["Val", "64", "1,024", "4.20%", "Select / ablate"],
+        ["Test", "128", "2,048", "5.09%", "One locked read"],
+    ], [800, 650, 800, 1050, 1700], font_size=7, compact=True)
+
+    subhead(doc, "B.  Audit, bias, privacy, and questionable samples")
+    body(doc,
+         "We audited all 637 pairs before training (scripts/levir_quality_audit.py). "
+         "Filename-stem overlap across the three official splits is exactly 0, which rules "
+         "out trivial identity leakage. Thirty-two masks are not strictly binary: they "
+         "carry grey pixels at values 156 or 254, 24 in train, 3 in val, 5 in test, "
+         "affecting 709 pixels in total and at most 134 in any one mask. The >= 128 "
+         "threshold resolves every one of them deterministically, and 709 pixels is 5e-6 of "
+         "the corpus, so we kept those pairs and report the count rather than silently "
+         "dropping data. Ten training label files are byte-identical to each other; all ten "
+         "are empty masks, and all ten sit inside train, so they duplicate the no-change "
+         "class slightly but cannot leak across splits.", indent=False)
+    body(doc,
+         "Bias. The imagery is Texas-only, from one provider, at one resolution, over a "
+         "specific period of suburban growth. Building styles, roof materials, lot "
+         "geometry, and vegetation are therefore narrow, and we make no cross-region claim. "
+         "Privacy. At 0.5 m/pixel the resolvable unit is a building footprint; individual "
+         "people, faces, and license plates are not resolvable, and the labels describe "
+         "structures, not occupants. No personal data is processed. Limits of the audit. "
+         "Stem overlap is a filename check, not a geographic one; adjacent scenes could "
+         "still correlate across splits. A lat/long neighborhood audit needs per-pair "
+         "coordinates that we could not source from the public release, so this remains an "
+         "open limitation rather than a cleared risk.")
+
+    subhead(doc, "C.  Preprocessing and pretraining overlap")
+    body(doc,
+         "Preprocessing is a fixed scale by 1/255 into [0,1] with no learned or fitted "
+         "statistics: we deliberately use no dataset mean/std normalization, so there is no "
+         "quantity that could be fit on validation or test and leak backwards. Tiling and "
+         "binarization are likewise fixed rules, not fitted. Augmentation is applied inside "
+         "the training loader only. No pretrained or externally initialized weights are "
+         "used anywhere in the study, so pretraining overlap with LEVIR-CD is zero by "
+         "construction; this also removes the usual confound where an ImageNet-pretrained "
+         "backbone has already seen related imagery.", indent=False)
+
+    subhead(doc, "D.  Metrics and test policy")
+    body(doc,
+         "The primary metric is change-class F1 at threshold 0.5, chosen and written into "
+         "the project proposal before any experiment ran. We chose it because the positive "
+         "class is about 5% of pixels, which makes overall accuracy uninformative: a "
+         "constant no-change predictor already scores 94.9% accuracy on test while scoring "
+         "F1 exactly 0. Secondary metrics are IoU, precision, recall, and a boundary F1 "
+         "computed on a 3x3 dilation-minus-erosion band. Learned models keep threshold 0.5 "
+         "throughout; only the non-learned reference gets a validation-chosen threshold "
+         "(0.4), because it has no other parameter to set. Model selection is on validation "
+         "F1 alone. The test split was frozen on 2026-11-08, is gated in code behind an "
+         "explicit confirmation flag, was read exactly once, and nothing was retuned "
+         "afterwards; the run summary records test_set_touched: true and "
+         "retuned_after_test: false.", indent=False)
+
+    # ---------------------------------------------------------------- IV
+    heading(doc, "IV.  METHODS")
+    body(doc,
+         "The study has three roles. Reference baseline: per-pixel absolute RGB difference, "
+         "thresholded, no learning. Strong baseline: FC-EF, a six-channel early-fusion "
+         "U-Net. Team investigation: shared-encoder FC-Siam-diff and FC-Siam-conc. Fig. 1 "
+         "shows the shared pipeline; every learned path ends in logits, sigmoid, then "
+         "threshold 0.5.", indent=False)
+    figure(doc, FIG / "architecture.jpg",
+           "Fig. 1. Pipeline. Official LEVIR split first, then non-overlapping 256x256 "
+           "tiling; the absolute-difference reference and all three networks share one "
+           "dataloader, metric module, and evaluation path.")
+    body(doc,
+         "Architecture, specified for reimplementation. The shared unit is a ConvBlock: "
+         "3x3 convolution with padding 1 and no bias, BatchNorm, ReLU, repeated twice. "
+         "FC-EF stacks the two dates into 6 input channels and runs an encoder with channel "
+         "ladder 16, 32, 64 and a 128-channel bottleneck, MaxPool(2) between stages; the "
+         "decoder uses ConvTranspose2d with kernel 2 and stride 2, concatenates the "
+         "matching skip, applies a ConvBlock, and ends in a 1x1 convolution to a single "
+         "logit channel. The Siamese variants run one weight-shared 3-channel encoder over "
+         "each date and fuse at every skip and at the bottleneck, by absolute difference "
+         "|fA - fB| for Siam-diff or by channel concatenation for Siam-conc; concatenation "
+         "doubles the fused width, which is the whole parameter difference between them. "
+         "Parameter counts are 483,169 (FC-EF), 482,737 (Siam-diff), and 563,889 "
+         "(Siam-conc). Initialization is PyTorch default; there is no custom init.")
+    body(doc,
+         "Loss. BCE is binary cross-entropy with logits, unweighted, with no pos_weight and "
+         "no class rebalancing. Soft Dice is computed per sample over the spatial and "
+         "channel dimensions as 1 - (2*sum(p*y) + eps) / (sum(p) + sum(y) + eps) with "
+         "eps = 1.0, then averaged over the batch. The combined objective is their "
+         "unweighted sum, BCE + Dice, at ratio 1:1.")
+    body(doc,
+         "Optimization. Adam, learning rate 1e-3, weight decay 1e-4, batch size 4, four "
+         "dataloader workers. There is no learning-rate scheduler: the rate is constant for "
+         "the whole run. There is no mixed precision, no gradient clipping, and no "
+         "accumulation. Training runs at most 30 epochs with early stopping on validation "
+         "F1, patience 8, a minimum of 12 epochs, and a minimum improvement of 1e-4; the "
+         "reported checkpoint is always the best-validation-F1 epoch, not the last. "
+         "Augmentation is synchronized horizontal and vertical flips and 90-degree "
+         "rotations applied identically to A, B, and the mask, so geometry stays registered "
+         "across dates; no photometric augmentation is used, because color jitter would "
+         "simulate exactly the illumination confound we are trying to measure. Seeds for "
+         "the principal comparison are 1511, 42, and 123.")
+
+    # ---------------------------------------------------------------- V
+    heading(doc, "V.  EXPERIMENTAL DESIGN AND FAIRNESS")
+    body(doc,
+         "Nine full GPU runs make the study: three seeds of FC-EF and three of FC-Siam-diff "
+         "under BCE+Dice with augmentation, one FC-Siam-conc seed to complete the triad, one "
+         "FC-EF BCE-only ablation, and one FC-EF no-augmentation ablation. Every config is "
+         "archived in configs/. The principal comparison changes exactly one thing, the "
+         "architecture, and each ablation changes exactly one factor while architecture, "
+         "seed, and everything else stay fixed.", indent=False)
+    body(doc,
+         "Tuning effort is equal by construction and this is the fairness point that "
+         "matters most. No architecture received a hyperparameter search. Learning rate, "
+         "weight decay, batch size, epoch budget, early-stopping rule, threshold, tiling, "
+         "augmentation policy, and seeds were set once, before the matrix ran, and applied "
+         "identically to all three networks. No arm was restarted, extended, or re-rolled "
+         "after a poor result. The consequence is stated plainly: our numbers are not each "
+         "architecture's best attainable score, they are each architecture's score under "
+         "one shared budget, which is the only comparison this design supports.")
+
+    table_title(doc, "TABLE IV.  CONTROLLED DIFFERENCES BETWEEN ARMS")
+    add_table(doc, ["Factor", "Across arms"], [
+        ["Pretraining", "None for every arm"],
+        ["Input resolution", "256x256 tiles, identical"],
+        ["Train / val / test data", "Identical tiles, identical order"],
+        ["Epoch budget and early stop", "Identical (30 max, patience 8)"],
+        ["Optimizer and LR", "Identical (Adam 1e-3, wd 1e-4)"],
+        ["Evaluation code and threshold", "Identical (shared module, 0.5)"],
+        ["Tuning / search effort", "Zero for every arm"],
+        ["Model size", "483k / 483k / 564k (varies by design)"],
+    ], [1900, 3100], font_size=7, compact=True)
+
+    body(doc,
+         "Timing protocol. Batch-1 latency is measured after training on the GPU with 3 "
+         "warm-up forward passes, then 10 timed forward passes, with explicit device "
+         "synchronization around the timed region. Data loading, host-to-device transfer, "
+         "and preprocessing are outside that number, so it is a pure forward-pass cost and "
+         "should not be read as end-to-end throughput. Training wall-clock is measured per "
+         "epoch and summed per run.")
+    body(doc,
+         "Verification. A second team member re-derived the locked-test and "
+         "absolute-difference numbers from the on-disk summaries without retraining, and "
+         "scripts/verify_reported_metrics.py re-checks every headline number against "
+         "metrics.csv in continuous integration. Unit and smoke tests exercise the model, "
+         "loss, and metric paths without needing LEVIR on the machine.")
+
+    # ---------------------------------------------------------------- VI
+    heading(doc, "VI.  RESULTS")
+
+    subhead(doc, "A.  Reference floor and overview")
+    body(doc,
+         "Absolute RGB difference reaches validation F1 0.129 at its best threshold (0.4), "
+         "with precision 0.096 and recall 0.193. That floor is the point: the task is not "
+         "solvable by comparing pixels, because illumination and vegetation shifts produce "
+         "far more difference mass than buildings do. Fig. 2 places every headline number "
+         "on one axis.", indent=False)
+    figure(doc, FIG / "comparison_f1_bar.jpg",
+           "Fig. 2. Validation change-class F1 for the reference, the two three-seed means, "
+           "the triad-completion run, and the locked FC-EF+BCE model (0.778).")
+
+    subhead(doc, "B.  Principal comparison")
+    body(doc,
+         "Table V is the matched BCE+Dice comparison, every seed shown individually. FC-EF "
+         "averages 0.718 +/- 0.014 across three seeds; FC-Siam-diff averages 0.543 +/- "
+         "0.055 on the same seeds; FC-Siam-conc reaches 0.773 on its single seed. Spread "
+         "appears in Fig. 3. Two things are visible. Early fusion is both higher and "
+         "roughly four times more stable than difference fusion at this width. And the gap "
+         "is not a Siamese-versus-early-fusion gap, because concatenation fusion is "
+         "competitive with FC-EF; it is specific to difference fusion. The Siam-diff seeds "
+         "also disagree about how they fail: seed 123 reaches precision 0.941 at recall "
+         "0.360, while seed 42 sits near 0.61 on both. A model whose operating point moves "
+         "that far on a seed change is not a model we would trust at this capacity.",
+         indent=False)
+    table_title(doc, "TABLE V.  PRINCIPAL AND TRIAD RUNS (BCE+DICE, AUG ON)")
+    add_table(doc, ["Model", "Seed", "Val F1", "IoU", "P", "R"], [
+        ["FC-EF", "1511", "0.702", "0.541", "0.734", "0.673"],
+        ["FC-EF", "42", "0.727", "0.571", "0.707", "0.749"],
+        ["FC-EF", "123", "0.726", "0.570", "0.753", "0.701"],
+        ["FC-EF mean", "3 seeds", "0.718", "0.561", "0.731", "0.708"],
+        ["FC-EF sample SD", "3 seeds", "0.014", "0.017", "0.023", "0.038"],
+        ["Siam-diff", "1511", "0.503", "0.336", "0.674", "0.402"],
+        ["Siam-diff", "42", "0.606", "0.435", "0.608", "0.604"],
+        ["Siam-diff", "123", "0.521", "0.352", "0.941", "0.360"],
+        ["Siam-diff mean", "3 seeds", "0.543", "0.374", "0.741", "0.455"],
+        ["Siam-diff SD", "3 seeds", "0.055", "0.053", "0.176", "0.131"],
+        ["Siam-conc*", "1511", "0.773", "0.630", "0.836", "0.719"],
+    ], [1150, 700, 800, 750, 750, 750], font_size=7, compact=True)
+    body(doc,
+         "*Single-seed triad completion under identical loss and augmentation settings; it "
+         "is not part of the Siam-diff mean used to judge H1. Spread is the sample standard "
+         "deviation (n-1). Latency is in Table X.", indent=False)
+    figure(doc, FIG / "seed_variability_boxplot.jpg",
+           "Fig. 3. Seed spread for the principal BCE+Dice comparison. FC-EF is higher and "
+           "markedly tighter than FC-Siam-diff.")
+
+    subhead(doc, "C.  Reliability and the two uncertainty sources")
+    body(doc,
+         "We keep two different uncertainties apart, because they answer different "
+         "questions. Training variability is how much the score moves when only the seed "
+         "changes, with the data fixed: sample SD 0.014 for FC-EF and 0.055 for "
+         "FC-Siam-diff over seeds 1511, 42, and 123. Finite-test-sample uncertainty is how "
+         "much the score would move on a different draw of test tiles, with the model "
+         "fixed: a 10,000-draw tile bootstrap of pooled test F1 gives 95% interval [0.770, "
+         "0.789], a half-width of about 0.010. For this study the seed effect on the weaker "
+         "arm is roughly five times the test-sampling effect, which is why we ran three "
+         "seeds rather than reporting one run with a confidence interval.", indent=False)
+    body(doc,
+         "We make no statistical significance claim. Three seeds cannot support a "
+         "hypothesis test, and we do not run one; the 0.718 against 0.543 gap is reported "
+         "as a large and consistent difference under matched budgets, not as a p-value. "
+         "FC-Siam-conc and both ablations are single-seed and are labeled as such "
+         "everywhere they appear; no conclusion rests on a single-seed number alone.")
+    body(doc,
+         "Artifact discipline. Every table metric is the best-validation-F1 record from "
+         "that run's summary.json, cross-checked against metrics.csv. We do not quote the "
+         "legacy validation threshold_sweep blocks in the stored summaries: they were "
+         "computed from last-epoch weights after early stopping, and are labeled as such in "
+         "the artifacts. Separately, we do not quote an optimal threshold from those "
+         "sweeps at all, because the sweep grid runs 0.3-0.7 and the F1 argmax lands on the "
+         "grid floor of 0.3 in 8 of 9 runs, which cannot distinguish a true optimum at 0.3 "
+         "from an optimum below the grid. The reported numbers use the pre-registered 0.5 "
+         "and are unaffected.")
+
+    subhead(doc, "D.  One-factor ablations")
+    body(doc,
+         "Table VI holds architecture and seed fixed at FC-EF and 1511, changing one factor "
+         "at a time. Both results contradict our expectations. Dropping Dice raises "
+         "validation F1 from 0.702 to 0.778, and dropping augmentation raises it from 0.702 "
+         "to 0.745. We report these as single-seed results, which matters: the FC-EF seed "
+         "SD is 0.014, so the 0.043 no-augmentation gap is about three seed-SDs and the "
+         "0.076 BCE gap is about five, but with one seed per cell we cannot separate the "
+         "factor from seed noise with confidence. The BCE result is the stronger of the "
+         "two and is the configuration we locked. A plausible reading of the Dice result is "
+         "that at 4.6% positive rate the per-sample Dice term is dominated by the many "
+         "near-empty tiles, where its gradient is noisy; we did not test that explanation, "
+         "and label it a conjecture.", indent=False)
+    table_title(doc, "TABLE VI.  FC-EF ONE-FACTOR ABLATIONS (SEED 1511)")
+    add_table(doc, ["Setting", "Val F1", "IoU", "P", "R"], [
+        ["BCE+Dice, aug on (ref.)", "0.702", "0.541", "0.734", "0.673"],
+        ["BCE only, aug on", "0.778", "0.636", "0.751", "0.806"],
+        ["BCE+Dice, aug off", "0.745", "0.594", "0.764", "0.728"],
+    ], [1950, 800, 750, 750, 750], font_size=7, compact=True)
+    figure(doc, FIG / "ablation_f1_bar.jpg",
+           "Fig. 4. FC-EF one-factor ablations at seed 1511. BCE-only is strongest.")
+    figure(doc, FIG / "val_f1_trajectories.jpg",
+           "Fig. 5. Validation F1 per epoch at seed 1511. FC-EF+BCE rises fastest and peaks "
+           "highest among matched runs.")
+
+    subhead(doc, "E.  Locked test")
+    body(doc,
+         "The locked configuration is FC-EF + BCE + augmentation at seed 1511, selected on "
+         "validation F1 0.778 at epoch 13. Fig. 6 shows its learning curves and Fig. 7 its "
+         "validation precision/recall trace. Table VII reports the single test read. Test "
+         "tracks validation within 0.002 F1, so the freeze held and the validation protocol "
+         "was not overfit. Table VIII gives the full pixel confusion matrix behind that "
+         "number: the model finds 79.0% of changed pixels and raises false alarms on 1.27% "
+         "of unchanged pixels, but because unchanged pixels outnumber changed ones about "
+         "19 to 1, that small rate still produces 1.62M false positives against 5.40M true "
+         "positives, which is exactly why precision sits at 0.770.", indent=False)
+    figure(doc, FIG / "locked_learning_curves.jpg",
+           "Fig. 6. Locked FC-EF+BCE training and validation loss with validation F1 and "
+           "IoU. Best epoch 13, marked.")
+    figure(doc, FIG / "locked_precision_recall.jpg",
+           "Fig. 7. Validation precision and recall per epoch for the locked run.")
+    table_title(doc, "TABLE VII.  LOCKED TEST, READ ONCE")
+    add_table(doc, ["Split", "F1", "IoU", "P", "R", "Bnd F1"], [
+        ["Val (best ep. 13)", "0.778", "0.636", "0.751", "0.806", "0.338"],
+        ["Test (one read)", "0.780", "0.639", "0.770", "0.790", "0.356"],
+        ["Test 95% CI", "0.770-0.789", "-", "-", "-", "-"],
+    ], [1300, 1000, 600, 600, 600, 700], font_size=7, compact=True)
+    table_title(doc, "TABLE VIII.  LOCKED-TEST PIXEL CONFUSION MATRIX")
+    add_table(doc, ["Truth \\ Pred", "Change", "No change", "Row total"], [
+        ["Changed", "5,403,787", "1,433,617", "6,837,404"],
+        ["Unchanged", "1,617,437", "125,762,887", "127,380,324"],
+        ["Column total", "7,021,224", "127,196,504", "134,217,728"],
+    ], [1200, 1300, 1300, 1300], font_size=7, compact=True)
+
+    # ---------------------------------------------------------------- VII
+    heading(doc, "VII.  ERROR ANALYSIS")
+    body(doc,
+         "Table IX stratifies the 2,048 locked-test tiles by how much change the ground "
+         "truth actually contains, computed from per-tile metrics with no retrain. The "
+         "headline 0.780 is almost entirely earned on large-change tiles. Pooled F1 is "
+         "0.780 while mean per-tile F1 is only 0.297, and 59.1% of tiles score exactly "
+         "zero; that is not a contradiction but a direct consequence of pooling, since "
+         "1,113 of 2,048 tiles contain no change at all and any false positive there scores "
+         "zero with no way to recover.", indent=False)
+    table_title(doc, "TABLE IX.  LOCKED-TEST ERROR STRATA (NO RETRAIN)")
+    add_table(doc, ["Stratum", "N", "Pooled F1", "Mean tile F1", "Signal"], [
+        ["Empty (0 px)", "1113", "n/a", "n/a", "19.0% false alarm"],
+        ["Small (1-256 px)", "61", "0.088", "0.078", "recall 0.129"],
+        ["Large (>256 px)", "874", "0.790", "0.691", "recall 0.791"],
+        ["All tiles", "2048", "0.780", "0.297", "CI 0.770-0.789"],
+    ], [1250, 500, 800, 900, 1550], font_size=7, compact=True)
+    figure(doc, FIG / "six_annotated_part1.jpg",
+           "Fig. 8. Qualitative successes and a false alarm, locked test: before, after, "
+           "ground truth, prediction at 0.5. Tile 72, a large building change recovered "
+           "cleanly; tile 939, a smaller change still recovered; tile 95, an empty ground "
+           "truth where the model predicts change anyway (FM2).", width=Inches(3.35))
+    figure(doc, FIG / "six_annotated_part2.jpg",
+           "Fig. 9. Three failure cases from the same locked run. Tile 33, a true change "
+           "missed entirely (FM1); tile 762, change predicted with no pixel overlap with "
+           "the label; tile 720, over-segmentation, where predicted area far exceeds the "
+           "labelled footprint (FM4).", width=Inches(3.35))
+    body(doc,
+         "Figs. 8 and 9 show six documented tiles from this run, chosen before the strata "
+         "were computed: two successes, and four failures spanning every category "
+         "below. Four failure modes recur. FM1, small-structure misses. Tiles with 1-256 changed "
+         "pixels reach pooled F1 0.088 and 49 of 61 score exactly zero. Cause is a method "
+         "limitation, not a data one: three max-pool stages reduce a 256x256 tile to 32x32 "
+         "at the bottleneck, so a 16x16-pixel building survives as roughly two cells, and "
+         "the unweighted BCE gradient from those pixels is negligible against the "
+         "background. Proposed remedy, untested here: a shallower stride or a multi-scale "
+         "head, with the evaluation code unchanged.", indent=False)
+    body(doc,
+         "FM2, false alarms on empty tiles. 212 of 1,113 no-change tiles carry at least one "
+         "predicted change pixel, a 19.0% rate. Cause is data-side, the illumination and "
+         "vegetation confound the reference baseline also fell to. The diagnostic we "
+         "designed but could not run within budget is an identical-pair probe: feed (A, A) "
+         "and measure predicted mass, which under a correct model must be zero, so any mass "
+         "is a direct lower bound on single-image texture shortcutting.")
+    body(doc,
+         "FM3, operating-point instability under difference fusion. Across seeds, "
+         "FC-Siam-diff precision ranges 0.608-0.941 and recall 0.360-0.604. Cause is "
+         "method-side: |fA - fB| discards which date had the building, so construction and "
+         "demolition collapse into one signal and the decoder must recover sign from "
+         "context. Concatenation keeps that information and does not show the instability, "
+         "which is consistent with this reading.")
+    body(doc,
+         "FM4, boundary thickening. Boundary F1 is 0.356 against region F1 0.780, so "
+         "roughly half the region quality is lost at edges. Cause is method-side: "
+         "transposed-convolution upsampling from a 32x32 bottleneck cannot place a crisp "
+         "edge at 0.5 m resolution. Remedy proposed, untested: a boundary-aware loss term "
+         "or a tolerance band in the metric for a secondary reading.")
+    body(doc,
+         "Hypotheses. H1 is not supported: FC-Siam-diff scores 0.543 against FC-EF 0.718. "
+         "Because FC-Siam-conc reaches 0.773 on one seed, the finding is specific to "
+         "difference fusion at this capacity and is not a verdict on Siamese designs in "
+         "general. H2 is not supported: BCE alone scores 0.778 against BCE+Dice 0.702 on "
+         "the ablation seed.")
+
+    subhead(doc, "A.  Independent correctness checks")
+    body(doc,
+         "Two checks test the pipeline rather than the model. First, trivial-predictor "
+         "anchors: a constant all-change predictor scores validation F1 0.081 and a "
+         "constant all-no-change predictor scores 0, confirming the metric rewards neither "
+         "degenerate output. Second, an independent first-epoch loss verification "
+         "(make initloss). From the measured class balance alone, a constant base-rate "
+         "predictor must score cross-entropy H(0.0459) = 0.186 nats and an uninformed one "
+         "ln 2 = 0.693. The measured first-epoch training BCE is 0.163: below ln 2, which "
+         "rules out labels left at 0/255 scale, and below H(p), meaning the network beat "
+         "the class prior inside one epoch. Epoch-1 validation F1 of 0.524 corroborates "
+         "that independently, since a constant base-rate predictor thresholds to "
+         "all-no-change and scores F1 0. The BCE+Dice and BCE runs at seed 1511 differ only "
+         "in the loss, and their first-epoch difference of 0.880 falls where a Dice term "
+         "should sit when predicted and true masks barely overlap. Two scoring defects "
+         "found in internal review were fixed before the locked read: post-training "
+         "analyses were running on last-epoch rather than best-epoch weights, and the "
+         "reference baseline's accuracy omitted true negatives.", indent=False)
+
+    # ---------------------------------------------------------------- VIII
+    heading(doc, "VIII.  COMPUTE, CLAIMS, AND RESPONSIBLE USE")
+    body(doc,
+         "Training ran in a containerized university GPU lab on a single NVIDIA GeForce RTX "
+         "4090 with 24,564 MiB of memory, driver 610.47.03, CUDA 12.1, PyTorch 2.5.1+cu121, "
+         "Python 3.10.22. The nine runs consumed 431 minutes of wall clock in total, 7.2 "
+         "GPU-hours, averaging 47.9 minutes per run with a range of 29.1 to 67.3 minutes; "
+         "the spread tracks how early the early-stopping rule fired, between 12 and 28 "
+         "epochs. Input is 256x256x6 at batch size 4. Artifact verification ran separately "
+         "on Darwin arm64 with Python 3.13.5 and PyTorch 2.10.0, CPU only. Checkpoints are "
+         "excluded from version control; the archived metric summaries are sufficient to "
+         "re-derive every number without retraining.", indent=False)
+    table_title(doc, "TABLE X.  COMPUTE AND COST (SEED 1511)")
+    add_table(doc, ["Model", "Params", "Train", "Batch-1", "Val F1"], [
+        ["FC-EF (BCE)", "483,169", "50.7 min", "1.37 ms", "0.778"],
+        ["FC-EF (BCE+Dice)", "483,169", "63.1 min", "1.51 ms", "0.702"],
+        ["FC-Siam-diff", "482,737", "46.5 min", "2.13 ms", "0.503"],
+        ["FC-Siam-conc", "563,889", "48.4 min", "2.84 ms", "0.773"],
+    ], [1500, 900, 900, 850, 850], font_size=7, compact=True)
+    body(doc,
+         "At 1.37 ms per tile, FC-EF forwards about 730 tiles/s, roughly 46 full 1024x1024 "
+         "pairs per second on this GPU, excluding I/O and preprocessing. It is both the "
+         "most accurate and the cheapest of the learned models, so on this evidence there "
+         "is no accuracy-cost tradeoff to negotiate at base=16.")
+    body(doc,
+         "Claims we do not make. We do not claim state of the art on LEVIR-CD, nor any "
+         "comparison with STANet, BIT, ChangeFormer, or Open-CD entries [4]-[8]; those are "
+         "context only and were trained under schedules we did not match. We do not claim "
+         "that Siamese architectures are inferior in general, only that difference fusion "
+         "underperforms at base=16 under this budget. We do not claim BCE+Dice is a bad "
+         "objective, only that it did not help here on one seed. We do not claim "
+         "statistical significance for any comparison. We do not claim geographic "
+         "generalization beyond Texas, sensor generalization beyond 0.5 m/px Google Earth "
+         "imagery, or that the filename-stem check clears geographic leakage.")
+    body(doc,
+         "Responsible use. LEVIR-CD is licensed for academic use under Google Earth terms "
+         "[1] and we redistribute none of it. This is a course study, not a deployable "
+         "system: there is no inference service, no monitoring pipeline, and no "
+         "operational validation. We make no medical, safety-critical, legal, enforcement, "
+         "or surveillance claims. Two concrete misuse risks follow from our own error "
+         "analysis and should gate any reuse. A 19.0% false-alarm rate on unchanged tiles "
+         "makes the model unsuitable for any automated action against a property owner; and "
+         "near-zero recall on small structures means absence of a detection is not evidence "
+         "that nothing was built. Any downstream use requires a human reviewer on every "
+         "positive and an explicit understanding that negatives are unreliable at small "
+         "scales.")
+
+    # ---------------------------------------------------------------- IX
+    heading(doc, "IX.  FUTURE WORK")
+    body(doc,
+         "Hold the protocol fixed and widen capacity past base=16, so the Daudt comparison "
+         "is not capacity-bound; our negative H1 may simply not survive at a width where "
+         "difference fusion has room to work. Add seeds to FC-Siam-conc and to both "
+         "ablations, which are the weakest links in the current evidence. Run the "
+         "identical-pair probe of FM2 to quantify texture shortcutting. Extend the "
+         "threshold grid below 0.3 so the sweep floor stops binding. Replace the "
+         "filename-stem check with a lat/long neighborhood audit if coordinates can be "
+         "sourced. Attack small-object recall with a multi-scale head or boundary-aware "
+         "loss, leaving the evaluation code untouched so results stay comparable.",
+         indent=False)
+
+    # ---------------------------------------------------------------- X
+    heading(doc, "X.  CONCLUSION")
+    body(doc,
+         "Under one matched LEVIR-CD protocol, learned segmentation beats pixel differencing "
+         "decisively, 0.780 against 0.129 F1. Early fusion beat difference fusion on the "
+         "three-seed comparison, 0.718 against 0.543, and was four times more stable across "
+         "seeds; BCE alone beat BCE+Dice in the controlled ablation; the frozen FC-EF+BCE "
+         "model scored test F1 0.780 with a bootstrap interval of [0.770, 0.789]. Both "
+         "registered hypotheses are therefore not supported at base=16. We think the "
+         "negative answer is the useful one here, because the comparison was fair by "
+         "construction, the test split was read once, and the stratified analysis shows "
+         "precisely where the headline number comes from and where the model fails.",
+         indent=False)
+
+
 def build():
     doc = Document()
     normal = doc.styles["Normal"]
@@ -254,7 +825,6 @@ def build():
     configure_page(sec0)
     set_columns(sec0, 1)
 
-    # Same IEEE header as before; only title wording matches the proposal.
     P(doc, "Deep Learning for Building Change Detection",
       size=16, bold=True, align="center", before=0, after=0, center=True)
     P(doc, "in Multi-Temporal Satellite Imagery",
@@ -263,568 +833,90 @@ def build():
       size=11, align="center", before=2, after=0, center=True)
     P(doc, "Department of Applied Data Science, San Jose State University, San Jose, CA, USA",
       size=10, italic=True, align="center", before=0, after=0, center=True)
-    P(doc, "DATA 255 Deep Learning Vision, Fall 2026  ·  Team BuildSafe Vision",
+    P(doc, "DATA 255 Deep Learning Vision, Fall 2026  \u00b7  Team BuildSafe Vision",
       size=10, align="center", before=0, after=2, center=True)
     P(doc, "GitHub: https://github.com/danwaseem/levir-change-detection",
       size=9, align="center", before=0, after=8, center=True)
 
     abs_p = P(doc, "", size=9, align="justify", before=2, after=2)
-    r1 = abs_p.add_run("Abstract—")
+    r1 = abs_p.add_run("Abstract\u2014")
     set_run_font(r1, size=9, bold=True, italic=True)
-    r2 = abs_p.add_run(
-        "Building change detection from bi-temporal satellite imagery is challenging "
-        "because illumination, vegetation, and sensor variation can mimic structural "
-        "change while true building construction or demolition occupies only a small "
-        "fraction of pixels. This paper evaluates early-fusion and Siamese U-Net "
-        "architectures for binary building-change segmentation on LEVIR-CD under a "
-        "matched training and evaluation protocol. We implement the Daudt triad "
-        "(FC-EF, FC-Siam-diff, and FC-Siam-conc) in a shared PyTorch pipeline, compare "
-        "them against a non-learned absolute RGB-difference baseline, and study loss "
-        "(BCE vs. BCE+Dice) and paired-augmentation ablations in a nine-run GPU matrix. "
-        "Model selection and thresholds are frozen on validation before a single locked "
-        "test evaluation. With change-class F1 at threshold 0.5 as the primary metric, "
-        "FC-EF achieves mean validation F1 0.718±0.011 under BCE+Dice (3 seeds), "
-        "FC-Siam-diff 0.543±0.045, and FC-Siam-conc 0.773 on one seed; absolute "
-        "difference remains at 0.129. BCE-only FC-EF is strongest on validation (0.778) "
-        "and obtains locked test F1 0.780. At width base=16, neither Siamese late fusion "
-        "nor BCE+Dice consistently outperforms early fusion, so both stated hypotheses "
-        "are not supported under this protocol."
-    )
+    r2 = abs_p.add_run(ABSTRACT)
     set_run_font(r2, size=9, bold=True)
 
-    idx = P(doc, "", size=9, align="justify", before=2, after=4)
-    a = idx.add_run("Index Terms—")
+    idx_p = P(doc, "", size=9, align="justify", before=2, after=4)
+    a = idx_p.add_run("Index Terms\u2014")
     set_run_font(a, size=9, bold=True, italic=True)
-    b = idx.add_run(
-        "change detection, remote sensing, U-Net, Siamese networks, LEVIR-CD, "
-        "semantic segmentation"
-    )
+    b = idx_p.add_run(INDEX_TERMS)
     set_run_font(b, size=9, bold=True)
 
     sec1 = doc.add_section(WD_SECTION.CONTINUOUS)
     configure_page(sec1)
     set_columns(sec1, 2, 288)
 
-    heading(doc, "I.  INTRODUCTION")
-    body(
-        doc,
-        "Urban mapping needs construction and demolition signals, not every brightness "
-        "shift between two satellite dates. Shadows, plants, seasonal color, and sensor "
-        "conditions can look like change even when buildings did not move. Our team "
-        "treats the task as dense binary segmentation on a registered before/after pair: "
-        "each pixel is change or no-change.",
-        indent=False,
-    )
-    body(
-        doc,
-        "Research question. Under the same official splits, 256×256 tiles, optimizer, and "
-        "metrics, does a shared-encoder Siamese U-Net beat a six-channel early-fusion "
-        "U-Net (FC-EF) on building-change F1, and how do loss choice and paired geometric "
-        "augmentation change accuracy and compute?",
-    )
-    body(
-        doc,
-        "Hypotheses. (H1) FC-Siam-diff improves change-class F1/IoU over FC-EF by comparing "
-        "dates in feature space, possibly with higher inference cost. (H2) BCE+Dice finds "
-        "rare change pixels better than BCE alone. Success means honest evidence for or "
-        "against these claims on a controlled course budget—not an operational monitor.",
-    )
-    body(
-        doc,
-        "Team contribution. We deliver one shared PyTorch codebase for the Daudt triad on "
-        "LEVIR-CD, a scored absolute-difference reference, a nine-run university-GPU "
-        "matrix (three seeds on the principal comparison), freeze-before-test discipline, "
-        "failure counts, and a signed artifact reproduction check in the public repo. "
-        "Equal ownership across data, models, configs/gallery, and metrics is summarized "
-        "in the acknowledgment below.",
-    )
-    body(
-        doc,
-        "Scope note. This report answers a controlled course question with mixed evidence. "
-        "We do not claim state-of-the-art LEVIR numbers, STANet reproduction, or readiness "
-        "for city-scale monitoring. Numbers below come only from executed runs under "
-        "results/.",
-    )
-    table_title(doc, "TABLE I.  PROJECT AT A GLANCE")
-    add_table(
-        doc,
-        ["Item", "Our choice"],
-        [
-            ["Task", "Binary building-change segmentation"],
-            ["Data", "LEVIR-CD (637 pairs; Texas VHR)"],
-            ["Reference", "Absolute RGB difference (val F1 0.129)"],
-            ["Strong baseline", "FC-EF 6-ch U-Net (base=16)"],
-            ["Investigation", "FC-Siam-diff / FC-Siam-conc"],
-            ["Primary metric", "Change-class F1 @ 0.5"],
-            ["Main result", "Locked test F1 0.780 (FC-EF+BCE)"],
-            ["H1 / H2", "Not supported at this width"],
-        ],
-        [1600, 3400],
-    )
-
-    heading(doc, "II.  RELATED WORK")
-    body(
-        doc,
-        "Chen and Shi released LEVIR-CD and STANet and popularized change-class F1 for "
-        "building change detection [1], [4]. LEVIR-CD has 637 VHR Google Earth pairs "
-        "(1024×1024, 0.5 m/pixel, Texas) with over 31k labeled building-change instances. "
-        "We use their data, official split spirit, and F1-first metric style, but we do "
-        "not rebuild STANet attention or batch-balanced contrastive loss.",
-        indent=False,
-    )
-    body(
-        doc,
-        "U-Net is the standard encoder–decoder for dense labels [2]. Daudt et al. compared "
-        "FC-EF, FC-Siam-diff, and FC-Siam-conc for change detection [3]. We reimplemented "
-        "that full triad under one dataloader, loss, and metric API so architecture claims "
-        "stay fair. Later transformer CD models such as BIT and ChangeFormer raise the "
-        "public LEVIR ceiling with heavier backbones [7], [8]; Open-CD tables and the "
-        "change-detection reality-check discussion place typical FC-style scores near "
-        "0.81–0.86 under richer schedules [5], [6]. Those numbers are context only. Our "
-        "nets use width base=16 (~0.48–0.56M parameters) and train from scratch on the "
-        "course GPU budget.",
-    )
-    body(
-        doc,
-        "Because changed pixels are rare (~4–5%), we also study BCE versus BCE+Dice, "
-        "following the Dice-overlap objective popularized for highly imbalanced "
-        "segmentation [9]. Relative to prior work, the student-owned contribution is not "
-        "a new attention module. It is a controlled implementation: one API for three "
-        "fusion styles, a non-learned reference, loss and paired-augmentation ablations, "
-        "seed reporting, latency measurement, and a freeze-before-test lock so claims "
-        "stay matched to evidence.",
-    )
-
-    heading(doc, "III.  DATASET AND EVALUATION PROTOCOL")
-    subhead(doc, "A.  Dataset")
-    body(
-        doc,
-        "LEVIR-CD [1] provides binary building construction/demolition masks for academic "
-        "use under Google Earth terms. Official pair split: 445 train / 64 val / 128 test. "
-        "We cut each pair into 16 non-overlapping 256×256 tiles after the pair is assigned "
-        "to a split (Table II). Masks are binarized at intensity ≥128. Changed pixels are "
-        "only about 4–5%, so overall accuracy is recorded but never used for selection.",
-        indent=False,
-    )
-    table_title(doc, "TABLE II.  LEVIR-CD SPLITS USED IN THIS PROJECT")
-    add_table(
-        doc,
-        ["Split", "Image pairs", "256×256 tiles", "Role"],
-        [
-            ["Train", "445", "7,120", "Learn weights"],
-            ["Val", "64", "1,024", "Select model / ablations"],
-            ["Test", "128", "2,048", "One locked evaluation"],
-        ],
-        [900, 1100, 1400, 1600],
-    )
-    subhead(doc, "B.  Leakage audit")
-    body(
-        doc,
-        "Filename-stem overlap across official splits is 0 "
-        "(results/levir_audit/stem_overlap_report.json). That blocks trivial identity "
-        "leakage. It does not prove nearby scenes never correlate; a lat/long neighborhood "
-        "check remains future work.",
-        indent=False,
-    )
-    subhead(doc, "C.  Metrics and test policy")
-    body(
-        doc,
-        "Primary checkpoint metric is change-class F1 at threshold 0.5. Secondary metrics "
-        "are IoU, precision, recall, and boundary F1. Learned models keep threshold 0.5. "
-        "Absolute difference uses a validation-chosen threshold (0.4). We select on "
-        "validation only. Freeze date 2026-11-08; the test set is touched once with no "
-        "retuning after scores are seen.",
-        indent=False,
-    )
-
-    heading(doc, "IV.  METHODS")
-    body(
-        doc,
-        "We organize methods into the three course roles. Reference baseline: absolute RGB "
-        "difference with a validation-chosen threshold (0.4). Strong baseline: FC-EF, a "
-        "six-channel early-fusion U-Net (~483k params). Team investigation: shared-encoder "
-        "FC-Siam-diff and FC-Siam-conc (~483k / ~564k), which fuse with |fA−fB| or feature "
-        "concatenation. Fig. 1 shows the shared pipeline. All learned paths map logits → "
-        "sigmoid → threshold 0.5.",
-        indent=False,
-    )
-    figure(
-        doc,
-        FIG / "architecture.jpg",
-        "Fig. 1. BuildSafe Vision pipeline: official LEVIR split, then non-overlapping "
-        "256×256 tiles; absolute-difference reference plus FC-EF / FC-Siam-diff / "
-        "FC-Siam-conc under one protocol.",
-    )
-    body(
-        doc,
-        "Training uses Adam (1e-3, weight decay 1e-4), batch 4, up to 30 epochs with early "
-        "stopping, and best validation F1. We compare BCE versus BCE+Dice because change "
-        "pixels are rare and Dice can emphasize overlap on the minority class [9]. "
-        "Augmentation is synced "
-        "flips and 90° rotations on A, B, and the mask so geometry stays aligned across "
-        "dates. Principal seeds: 1511, 42, 123. The full matrix ran on the university CUDA "
-        "GPU lab; Mac MPS was used only for smoke tests and early feasibility.",
-    )
-    body(
-        doc,
-        "Implementation notes. All three fusion models, metrics, and training/latency "
-        "code share one package so comparisons stay fair. Absolute difference is scored "
-        "with the same tiles and change-class metrics. The locked test entry point "
-        "requires an explicit freeze confirmation so the protected split is not casually "
-        "reopened.",
-    )
-
-    heading(doc, "V.  EXPERIMENTAL SETUP")
-    body(
-        doc,
-        "Nine full GPU runs make the controlled study: three-seed FC-EF and FC-Siam-diff "
-        "with BCE+Dice+aug; one FC-Siam-conc seed to complete the Daudt triad; FC-EF BCE "
-        "ablation; FC-EF no-aug ablation. Reported configs are archived with the repo. The "
-        "principal comparison holds splits, tile size, Adam settings, epoch budget, eval "
-        "code, and threshold 0.5 fixed so only architecture (or the named ablation factor) "
-        "changes.",
-        indent=False,
-    )
-    body(
-        doc,
-        "Latency protocol: after training, batch-1 inference does 3 warm-up forwards, then "
-        "10 timed forwards with device synchronization. Preprocessing time is outside that "
-        "number. A teammate re-checked locked-test and abs-diff numbers from on-disk "
-        "summaries without retraining. Unit and smoke tests cover code paths without "
-        "requiring LEVIR on the local machine.",
-    )
-
-    heading(doc, "VI.  RESULTS")
-    subhead(doc, "A.  Reference and overview")
-    body(
-        doc,
-        "Absolute RGB difference reaches validation F1 0.129 (IoU 0.069). That weak floor "
-        "shows why a learned segmenter is needed. An early Mac feasibility FC-EF run "
-        "reached 0.732 and is not part of the locked comparison. Fig. 2 summarizes the "
-        "main validation F1 numbers discussed below.",
-        indent=False,
-    )
-    figure(
-        doc,
-        FIG / "comparison_f1_bar.jpg",
-        "Fig. 2. Validation change-class F1 for the reference, principal means, triad "
-        "completion, and locked FC-EF+BCE (0.778).",
-    )
-
-    subhead(doc, "B.  Principal comparison")
-    body(
-        doc,
-        "Table III is the matched BCE+Dice comparison. FC-EF mean±std validation F1 is "
-        "0.718±0.011 over three seeds. FC-Siam-diff is 0.543±0.045 over the same seeds. "
-        "FC-Siam-conc is a single-seed triad-completion run (0.773 at seed 1511), not part "
-        "of the three-seed mean. Seed spread is tighter for FC-EF (Fig. 3). At this width, "
-        "early fusion is more stable than difference fusion.",
-        indent=False,
-    )
-    table_title(doc, "TABLE III.  PRINCIPAL + TRIAD RUNS (BCE+DICE, AUG ON)")
-    # Keep ≤ one IEEE column (~4750 twips). Latency lives in Table VII to avoid wrap/overlap.
-    add_table(
-        doc,
-        ["Model", "Seed", "Val F1", "IoU", "P", "R"],
-        [
-            ["FC-EF", "1511", "0.702", "0.541", "0.734", "0.673"],
-            ["FC-EF", "42", "0.727", "0.571", "0.707", "0.749"],
-            ["FC-EF", "123", "0.726", "0.570", "0.753", "0.701"],
-            ["FC-EF mean", "3 seeds", "0.718±0.011", "—", "—", "—"],
-            ["Siam-diff", "1511", "0.503", "0.336", "0.674", "0.402"],
-            ["Siam-diff", "42", "0.606", "0.435", "0.608", "0.604"],
-            ["Siam-diff", "123", "0.521", "0.352", "0.941", "0.360"],
-            ["Siam-diff mean", "3 seeds", "0.543±0.045", "—", "—", "—"],
-            ["Siam-conc*", "1511", "0.773", "0.630", "0.836", "0.719"],
-        ],
-        [1100, 700, 1050, 650, 650, 650],
-        font_size=7,
-        compact=True,
-    )
-    body(
-        doc,
-        "*Siam-conc is single-seed triad completion under the same loss/aug settings; "
-        "it is not included in the Siam-diff mean used for H1. Batch-1 latency is in Table VII.",
-        indent=False,
-    )
-    figure(
-        doc,
-        FIG / "seed_variability_boxplot.jpg",
-        "Fig. 3. Seed variability for the principal BCE+Dice comparison "
-        "(FC-EF vs FC-Siam-diff).",
-    )
-    subhead(doc, "C.  Reliability")
-    body(
-        doc,
-        "The principal trained-method comparison uses three seeds (1511, 42, 123). We "
-        "report every seed in Table III plus mean±std, and show spread in Fig. 3. FC-EF "
-        "is both higher and more stable (std 0.011) than FC-Siam-diff (std 0.045). We do "
-        "not claim statistical significance; the seed study is a reliability check under "
-        "matched training budgets. Ablations and FC-Siam-conc remain single-seed and are "
-        "labeled as such. Training variability is separate from finite test-set "
-        "uncertainty; the locked test is one frozen evaluation, not a retuned search. "
-        "Table metrics use best_val_f1 from each run. We do not cite legacy validation "
-        "threshold_sweep rows stored in the GPU summaries (last-epoch secondary blocks). "
-        "Error strata use the locked test on best_model.pt.",
-        indent=False,
-    )
-
-    subhead(doc, "D.  Ablations")
-    body(
-        doc,
-        "Table IV and Fig. 4 hold architecture and seed fixed (FC-EF, 1511) so only one "
-        "factor changes. BCE alone beats BCE+Dice. Turning off geometric augmentation also "
-        "helps versus BCE+Dice+aug under this width and budget. Fig. 5 shows validation F1 "
-        "trajectories at seed 1511: FC-EF+BCE climbs fastest among the matched runs.",
-        indent=False,
-    )
-    table_title(doc, "TABLE IV.  FC-EF ABLATIONS (SEED 1511)")
-    add_table(
-        doc,
-        ["Setting", "Val F1", "IoU"],
-        [
-            ["BCE+Dice, aug on", "0.702", "0.541"],
-            ["BCE only, aug on", "0.778", "0.636"],
-            ["BCE+Dice, aug off", "0.745", "0.594"],
-        ],
-        [2800, 900, 900],
-        font_size=7,
-        compact=True,
-    )
-    figure(
-        doc,
-        FIG / "ablation_f1_bar.jpg",
-        "Fig. 4. FC-EF ablations at seed 1511. BCE-only is best.",
-    )
-    figure(
-        doc,
-        FIG / "val_f1_trajectories.jpg",
-        "Fig. 5. Validation F1 trajectories at seed 1511 for principal and ablation runs.",
-    )
-
-    subhead(doc, "E.  Locked test")
-    body(
-        doc,
-        "Locked setup: FC-EF + BCE + aug, seed 1511 (best val F1 0.778 at epoch 13). "
-        "Fig. 6 shows the locked learning curves; Fig. 7 shows validation precision/recall. "
-        "Table V reports the one-shot test scores. No retuning after test. Test tracks "
-        "validation closely, so the freeze looks stable.",
-        indent=False,
-    )
-    figure(
-        doc,
-        FIG / "locked_learning_curves.jpg",
-        "Fig. 6. Locked FC-EF+BCE train/val loss and validation F1/IoU (best epoch 13).",
-    )
-    figure(
-        doc,
-        FIG / "locked_precision_recall.jpg",
-        "Fig. 7. Validation precision/recall for the locked FC-EF+BCE run.",
-    )
-    table_title(doc, "TABLE V.  LOCKED TEST (FC-EF + BCE + AUG, SEED 1511)")
-    add_table(
-        doc,
-        ["Split", "F1", "IoU", "P", "R", "Bnd F1"],
-        [
-            ["Val (best)", "0.778", "0.636", "0.751", "0.806", "0.338"],
-            ["Test (once)", "0.780", "0.639", "0.770", "0.790", "0.356"],
-        ],
-        [1000, 650, 650, 650, 650, 900],
-        font_size=7,
-        compact=True,
-    )
-
-    heading(doc, "VII.  ERROR ANALYSIS AND LIMITATIONS")
-    body(
-        doc,
-        "Fig. 8 shows locked-model validation examples. Large new buildings often return; "
-        "small structures and boundaries stay weak. Table VI stratifies the locked test "
-        "tiles by ground-truth change size (from per-tile metrics, no retrain). Empty tiles "
-        "are 1,113/2,048 with a 19.0% false-alarm rate (212/1,113). Small-change tiles "
-        "(≤256 labeled pixels) stay hard (pooled F1 0.088; 56/61 missed). Large-change "
-        "tiles reach pooled F1 0.790. Pooled test F1 is 0.780 while mean per-tile F1 is "
-        "only 0.297—expected when many tiles are empty or tiny. A 10,000-draw tile "
-        "bootstrap of micro-averaged test F1 gives a 95% interval [0.770, 0.789] "
-        "(sampling uncertainty only; not a model retrain).",
-        indent=False,
-    )
-    table_title(doc, "TABLE VI.  LOCKED-TEST ERROR STRATA (NO RETRAIN)", before=4, after=1)
-    add_table(
-        doc,
-        ["Stratum", "N", "Pooled F1", "Mean tile F1", "Key failure signal"],
-        [
-            ["Empty (0 px)", "1113", "—", "—", "FA 19.0% (212)"],
-            ["Small (1–256)", "61", "0.088", "0.078", "Recall 0.083"],
-            ["Large (>256)", "874", "0.790", "0.691", "Recall 0.702"],
-            ["All tiles", "2048", "0.780", "0.297", "CI 0.770–0.789"],
-        ],
-        [1000, 500, 750, 850, 1500],
-        font_size=7,
-        compact=True,
-    )
-    figure(
-        doc,
-        FIG / "validation_gallery.jpg",
-        "Fig. 8. Locked FC-EF+BCE validation examples (before, after, GT, prediction @ 0.5).",
-        width=Inches(3.25),
-    )
-    body(
-        doc,
-        "Hypothesis outcomes. H1 is not supported for FC-Siam-diff (0.543 vs 0.718). "
-        "FC-Siam-conc is competitive on one seed (0.773), so the negative result is about "
-        "difference fusion at this capacity, not every Siamese design. H2 is not supported: "
-        "BCE (0.778) beats BCE+Dice (0.702) on the ablation seed.",
-    )
-    body(
-        doc,
-        "Limits: base=16 caps peak F1 versus heavier public setups [5]–[8]; stem overlap "
-        "is only a partial geo check; Siam-conc and ablations are single-seed; data is "
-        "Texas Google Earth only; small objects remain hard. These limits bound how far "
-        "the negative H1/H2 findings should be generalized: they hold for this capacity "
-        "and protocol, not for every possible Siamese or loss design.",
-    )
-
-    heading(doc, "VIII.  COMPUTATIONAL AND RESPONSIBLE-USE CONSIDERATIONS")
-    body(
-        doc,
-        "Table VII is the cost view at seed 1511. FC-EF is strongest on F1 and lowest on "
-        "batch-1 latency among competitive setups. Full matrix: university CUDA lab "
-        "(workdir /app/dl in configs), batch 4, 256×256 tiles. Verification host "
-        "(2026-11-18): Darwin arm64, Python 3.13.5, PyTorch 2.10.0 "
-        "(results/environment.json). Checkpoints are not committed; metric summaries in "
-        "the repo are enough to verify reported numbers without retraining.",
-        indent=False,
-    )
-    table_title(doc, "TABLE VII.  COMPUTE TRADE-OFF (SEED 1511)")
-    add_table(
-        doc,
-        ["Model", "Params", "Train", "Batch-1", "Val F1"],
-        [
-            ["FC-EF (BCE)", "483k", "~51 min", "0.0014 s", "0.778"],
-            ["FC-Siam-diff", "483k", "~47 min", "0.0021 s", "0.503"],
-            ["FC-Siam-conc", "564k", "~48 min", "0.0028 s", "0.773"],
-        ],
-        [1400, 800, 900, 900, 800],
-    )
-    body(
-        doc,
-        "Responsible use. LEVIR-CD is academic under Google Earth terms [1]. We make no "
-        "medical, safety-critical, surveillance, or deployment claims. Texas-only imagery "
-        "may not transfer. The model can miss small buildings and false-alarm on empty "
-        "tiles, so any reuse outside class needs human review. What worked for the team: "
-        "one shared dataloader/metric code, freeze-before-test, and the abs-diff sanity "
-        "floor. What did not: difference fusion at this width, and BCE+Dice as a free "
-        "lunch for imbalance.",
-    )
-
-    heading(doc, "IX.  FUTURE WORK")
-    body(
-        doc,
-        "Keep the same official splits, tiles, and F1 protocol, then widen capacity beyond "
-        "base=16 so the Daudt comparison is not capacity-limited. Add multi-seed "
-        "confirmation for FC-Siam-conc and the loss/augmentation ablations. Replace the "
-        "filename-stem check with a lat/long neighborhood audit. Study small-building "
-        "recall with boundary-aware losses or multi-scale heads without changing the "
-        "evaluation code. If compute allows, report quality-per-FLOP against heavier public "
-        "LEVIR setups as context only, still without claiming STANet/BIT/ChangeFormer "
-        "reproduction [4], [7], [8].",
-        indent=False,
-    )
-
-    heading(doc, "X.  CONCLUSION")
-    body(
-        doc,
-        "Under a matched LEVIR-CD protocol, learned models beat absolute difference "
-        "(0.129 vs ~0.70–0.78 F1). The strong baseline FC-EF beats the Siamese-diff "
-        "investigation on the three-seed comparison; BCE beats BCE+Dice in the controlled "
-        "ablation; the frozen FC-EF+BCE model reaches test F1 0.780. H1 and H2 are not "
-        "supported at width base=16. That partly negative answer is still a valid course "
-        "outcome: the comparison was fair, the test stayed locked, and claims stay inside "
-        "the evidence. Shared code and equal team ownership kept the study honest.",
-        indent=False,
-    )
-
-    # Keep Table VIII in one column (avoid cut-off at the bottom of the left column).
-    col_break = doc.add_paragraph()
-    col_break.paragraph_format.space_before = Pt(0)
-    col_break.paragraph_format.space_after = Pt(0)
-    col_break.add_run().add_break(WD_BREAK.COLUMN)
+    build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
+               table_title, add_table, P)
 
     heading(doc, "CONTRIBUTIONS")
-    body(
-        doc,
-        "Team contributions use an even lead-and-support split. Full artifact lists are "
-        "in individual-contribution/ and docs/TEAM_WORK_DIVISION.md.",
-        indent=False,
-    )
-    table_title(doc, "TABLE VIII.  TEAM CONTRIBUTIONS (LEAD + SUPPORT)", before=4, after=1)
-    # Keep total width ≤ one IEEE column (~3.3 in / 4750 twips) so the table is not clipped.
-    add_table(
-        doc,
-        ["Member", "Lead", "Supports"],
-        [
-            [
-                "Sneha",
-                "Data, audit, abs-diff, protocol, Week 3",
-                "Freeze checklist (w/ Danish)",
-            ],
-            [
-                "Danish",
-                "Models, GPU matrix, locked test, H1/H2",
-                "Dataloader + summary QA",
-            ],
-            [
-                "Ritika",
-                "Configs, losses, Week 4, gallery, responsible-use",
-                "Dataset-card + GPU configs",
-            ],
-            [
-                "Rajesh",
-                "Metrics, latency, figures, env, reproduction",
-                "Locked-test verify + compute",
-            ],
-        ],
-        [900, 2200, 1600],
-        font_size=7,
-        compact=True,
-    )
+    body(doc,
+         "All four members contributed substantively; the split below is lead and support. "
+         "Per-member artifact lists are in individual-contribution/ and "
+         "docs/TEAM_WORK_DIVISION.md.", indent=False)
+    table_title(doc, "TABLE XI.  TEAM CONTRIBUTIONS (LEAD + SUPPORT)", before=4, after=1)
+    add_table(doc, ["Member", "Lead", "Supports"], [
+        ["Sneha", "Dataset audit, leakage check, abs-diff reference, protocol and freeze",
+         "Split manifest, dataset card"],
+        ["Danish", "Model implementations, nine-run GPU matrix, locked-test execution, H1/H2",
+         "Dataloader, summary QA"],
+        ["Ritika", "Config and seed matrix, loss implementations, failure-mode gallery, "
+         "scoring-integrity fixes, initial-loss verification",
+         "Responsible-use text, GPU configs"],
+        ["Rajesh", "Metrics module, latency protocol, figures, environment capture, report build",
+         "Locked-test verification"],
+    ], [800, 2500, 1400], font_size=7, compact=True)
 
     heading(doc, "ASSISTANCE DISCLOSURE")
-    body(
-        doc,
-        "Claude was used only to clarify hard wording around ablation interpretation when "
-        "seed and architecture results disagreed. Design, training, metrics, figures, and "
-        "claims were produced and checked by the team against the executed result files.",
-        indent=False,
-    )
+    body(doc,
+         "Anthropic Claude (Claude Code) was used as a coding and writing assistant in "
+         "three specific ways. First, code review: it reviewed the training and scoring "
+         "code and identified two defects the team then fixed, namely post-training "
+         "analyses running on last-epoch instead of best-epoch weights, and the "
+         "absolute-difference baseline omitting true negatives from its accuracy. Second, "
+         "it wrote the first-epoch loss verification script described in Section VII-A, "
+         "which the team reviewed and ran. Third, it assisted with wording and structure of "
+         "this report. All experiments, all training runs, the dataset audit, the figures, "
+         "and the freeze protocol were designed and executed by the team. Every number in "
+         "this report was produced by an executed run and re-checked against the artifact "
+         "files under results/ by a team member; no value was supplied by a language "
+         "model.", indent=False)
 
     heading(doc, "REFERENCES")
     refs = [
-        "[1]  H. Chen and Z. Shi, “A spatial-temporal attention-based method and a new "
-        "dataset for remote sensing image change detection,” Remote Sensing, vol. 12, "
+        "[1]  H. Chen and Z. Shi, \u201cA spatial-temporal attention-based method and a new "
+        "dataset for remote sensing image change detection,\u201d Remote Sensing, vol. 12, "
         "no. 10, art. 1662, 2020, doi: 10.3390/rs12101662. Dataset: "
         "https://justchenhao.github.io/LEVIR/.",
-        "[2]  O. Ronneberger, P. Fischer, and T. Brox, “U-Net: Convolutional networks for "
-        "biomedical image segmentation,” in Proc. MICCAI, 2015, pp. 234–241, "
+        "[2]  O. Ronneberger, P. Fischer, and T. Brox, \u201cU-Net: Convolutional networks for "
+        "biomedical image segmentation,\u201d in Proc. MICCAI, 2015, pp. 234\u2013241, "
         "doi: 10.1007/978-3-319-24574-4_28.",
-        "[3]  R. C. Daudt, B. Le Saux, and A. Boulch, “Fully convolutional Siamese "
-        "networks for change detection,” in Proc. IEEE ICIP, 2018, pp. 4063–4067, "
+        "[3]  R. C. Daudt, B. Le Saux, and A. Boulch, \u201cFully convolutional Siamese "
+        "networks for change detection,\u201d in Proc. IEEE ICIP, 2018, pp. 4063\u20134067, "
         "doi: 10.1109/ICIP.2018.8451652.",
         "[4]  H. Chen and Z. Shi, STANet (public research implementation). "
         "https://github.com/justchenhao/STANet (accessed Nov. 2026).",
         "[5]  Open-CD, LEVIR-CD benchmark tables (context only). "
         "https://github.com/likyoo/open-cd (accessed Nov. 2026).",
-        "[6]  I. Corley, C. Robinson, and A. Ortiz, “A change detection reality check,” "
+        "[6]  I. Corley, C. Robinson, and A. Ortiz, \u201cA change detection reality check,\u201d "
         "arXiv:2402.06994, 2024 (context only).",
-        "[7]  H. Chen, Z. Qi, and Z. Shi, “Remote sensing image change detection with "
-        "transformers,” IEEE Trans. Geosci. Remote Sens., vol. 60, 2022, art. 5607514, "
+        "[7]  H. Chen, Z. Qi, and Z. Shi, \u201cRemote sensing image change detection with "
+        "transformers,\u201d IEEE Trans. Geosci. Remote Sens., vol. 60, 2022, art. 5607514, "
         "doi: 10.1109/TGRS.2021.3095166 (context only).",
-        "[8]  W. G. C. Bandara and V. M. Patel, “A transformer-based Siamese network for "
-        "change detection,” in Proc. IEEE IGARSS, 2022, pp. 207–210, "
+        "[8]  W. G. C. Bandara and V. M. Patel, \u201cA transformer-based Siamese network for "
+        "change detection,\u201d in Proc. IEEE IGARSS, 2022, pp. 207\u2013210, "
         "doi: 10.1109/IGARSS46834.2022.9883686 (context only).",
-        "[9]  F. Milletari, N. Navab, and S.-A. Ahmadi, “V-Net: Fully convolutional neural "
-        "networks for volumetric medical image segmentation,” in Proc. 3DV, 2016, "
-        "pp. 565–571, doi: 10.1109/3DV.2016.79.",
+        "[9]  F. Milletari, N. Navab, and S.-A. Ahmadi, \u201cV-Net: Fully convolutional neural "
+        "networks for volumetric medical image segmentation,\u201d in Proc. 3DV, 2016, "
+        "pp. 565\u2013571, doi: 10.1109/3DV.2016.79.",
     ]
     for ref in refs:
         p = P(doc, ref, size=8, align="justify", before=0, after=2)
