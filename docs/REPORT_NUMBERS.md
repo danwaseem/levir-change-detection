@@ -18,6 +18,10 @@ this page to re-check a number before quoting it. All commands are read-only.
 | Grey-valued masks | 32 (24 / 3 / 5) | `results/levir_audit/quality_issues.csv` | read the CSV |
 | Byte-identical label files | 10, all empty masks | `quality_issues.csv` + `image_mask_quality.csv` (0 changed px) | read the CSVs |
 | GPU hours used | 7.2 h over 9 runs | `total_minutes` in each `full_*/summary.json` | sum the field |
+| Constant-predictor BCE, H(p) per split | 0.186 / 0.174 / 0.201 nats | derived from `class_distribution.csv` | `make initloss` |
+| Uninformed BCE (p = 0.5) | ln 2 = 0.693 nats | closed form | `make initloss` |
+| Measured epoch-1 train BCE | 0.163 | `full_unet_bce_aug_seed1511_tile256/metrics.csv` | `make initloss` |
+| Implied Dice component at epoch 1 | 0.880 | the two `seed1511` aug runs, BCE+Dice minus BCE | `make initloss` |
 
 ## Conventions
 
@@ -29,3 +33,12 @@ this page to re-check a number before quoting it. All commands are read-only.
   `val_iou`, `val_boundary_f1`) of the experiment summaries are cited. The
   `threshold_sweep` and embedded failure summaries in older runs come from
   last-epoch weights; see `docs/REPRODUCTION.md`.
+- **Do not quote an optimal threshold from `threshold_sweep`.** The grid is
+  0.3–0.7 and the F1 argmax lands on 0.3, the grid *floor*, in 8 of the 9
+  runs, so the sweep cannot distinguish "0.3 is best" from "the optimum is
+  below 0.3 and we never looked". That is on top of the last-epoch-weights
+  problem above. The reported test number uses the pre-registered threshold
+  0.5 and is unaffected; widening the grid downwards is listed as future work.
+- Do not read image paths out of `results/levir_audit/split_manifest.csv`;
+  they are absolute paths from the host that built it. See the manifest path
+  note in `docs/REPRODUCTION.md` for how to rebuild it on another machine.
