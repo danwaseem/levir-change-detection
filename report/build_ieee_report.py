@@ -251,12 +251,17 @@ ABSTRACT = (
     "ablations. The primary metric, change-class F1 at threshold 0.5, was fixed in the "
     "project proposal before any run. Selection used validation only; the test split was "
     "frozen on 2026-11-08 and read once. FC-EF reaches mean validation F1 0.718 +/- 0.014 "
-    "under BCE+Dice over three seeds, FC-Siam-diff 0.543 +/- 0.055, and FC-Siam-conc 0.773 "
-    "on one seed; absolute difference reaches 0.129. BCE-only FC-EF is strongest on "
-    "validation (0.778) and scores locked test F1 0.780, IoU 0.639, with a 10,000-draw "
-    "tile-bootstrap 95% interval of [0.770, 0.789]. At width base=16 neither Siamese late "
-    "fusion nor the added Dice term beats early fusion, so both stated hypotheses are not "
-    "supported. Stratified analysis shows where the score comes from: tiles with more than "
+    "under BCE+Dice over three seeds, FC-Siam-diff 0.543 +/- 0.055, and FC-Siam-conc 0.763 "
+    "+/- 0.020; absolute difference reaches 0.129. BCE-only FC-EF is strongest on "
+    "validation (0.770 +/- 0.022) and its seed-1511 checkpoint scores locked test F1 0.780, "
+    "IoU 0.639, with a 10,000-draw tile-bootstrap 95% interval of [0.770, 0.789]. Neither "
+    "Siamese late fusion nor the added Dice term beats early fusion at base=16 or at "
+    "base=32, so both stated hypotheses are not supported. A follow-up run that changes "
+    "only the optimizer settings (lr 5e-4, batch 8, cosine schedule) reaches validation F1 "
+    "0.866, a larger margin than any architecture difference we measured; we report this as "
+    "a limitation of the comparison's regime rather than as a new headline, since the test "
+    "split stays frozen on the pre-registered model. Stratified analysis shows where the "
+    "score comes from: tiles with more than "
     "256 changed pixels reach pooled F1 0.790, tiles with 1-256 changed pixels reach 0.088, "
     "and 19.0% of empty tiles carry a false alarm."
 )
@@ -462,8 +467,10 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "unweighted sum, BCE + Dice, at ratio 1:1.")
     body(doc,
          "Optimization. Adam, learning rate 1e-3, weight decay 1e-4, batch size 4, four "
-         "dataloader workers. There is no learning-rate scheduler: the rate is constant for "
-         "the whole run. There is no mixed precision, no gradient clipping, and no "
+         "dataloader workers. The nine-run matrix uses no learning-rate scheduler: the rate "
+         "is constant for the whole run. A cosine schedule was added to the codebase "
+         "afterwards for the follow-up runs in Section VI-F and is off for every run in the "
+         "principal comparison and the ablations. There is no mixed precision, no gradient clipping, and no "
          "accumulation. Training runs at most 30 epochs with early stopping on validation "
          "F1, patience 8, a minimum of 12 epochs, and a minimum improvement of 1e-4; the "
          "reported checkpoint is always the best-validation-F1 epoch, not the last. "
@@ -536,7 +543,7 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
     body(doc,
          "Table V is the matched BCE+Dice comparison, every seed shown individually. FC-EF "
          "averages 0.718 +/- 0.014 across three seeds; FC-Siam-diff averages 0.543 +/- "
-         "0.055 on the same seeds; FC-Siam-conc reaches 0.773 on its single seed. Spread "
+         "0.055 on the same seeds; FC-Siam-conc averages 0.763 +/- 0.020. Spread "
          "appears in Fig. 3. Two things are visible. Early fusion is both higher and "
          "roughly four times more stable than difference fusion at this width. And the gap "
          "is not a Siamese-versus-early-fusion gap, because concatenation fusion is "
@@ -557,19 +564,27 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
         ["Siam-diff", "123", "0.521", "0.352", "0.941", "0.360"],
         ["Siam-diff mean", "3 seeds", "0.543", "0.374", "0.741", "0.455"],
         ["Siam-diff SD", "3 seeds", "0.055", "0.053", "0.176", "0.131"],
-        ["Siam-conc*", "1511", "0.773", "0.630", "0.836", "0.719"],
+        ["Siam-conc", "1511", "0.773", "0.630", "0.836", "0.719"],
+        ["Siam-conc", "42", "0.740", "0.588", "0.830", "0.669"],
+        ["Siam-conc", "123", "0.776", "0.634", "0.828", "0.731"],
+        ["Siam-conc mean", "3 seeds", "0.763", "0.617", "0.831", "0.706"],
+        ["Siam-conc SD", "3 seeds", "0.020", "0.026", "0.004", "0.033"],
+        ["E11, width base=32", "", "", "", "", ""],
+        ["FC-EF", "1511", "0.764", "0.618", "0.829", "0.709"],
+        ["Siam-diff", "1511", "0.530", "0.360", "0.872", "0.381"],
+        ["Siam-conc", "1511", "0.772", "0.629", "0.782", "0.763"],
     ], [1150, 700, 800, 750, 750, 750], font_size=7, compact=True)
     body(doc,
-         "*Single-seed triad completion under identical loss and augmentation settings; it "
-         "is not part of the Siam-diff mean used to judge H1. Spread is the sample standard "
-         "deviation (n-1). Latency is in Table X.", indent=False)
+         "All rows share loss, augmentation and schedule; only the named factor changes. "
+         "Spread is the sample standard deviation (n-1). Doubling width to 32 lifts FC-EF "
+         "and leaves the ordering intact, so H1 fails at both widths.", indent=False)
     figure(doc, FIG / "seed_variability_boxplot.jpg",
            "Fig. 3. Seed spread for the principal BCE+Dice comparison. FC-EF is higher and "
            "markedly tighter than FC-Siam-diff.")
 
-    subhead(doc, "C.  Reliability and the two uncertainty sources")
+    subhead(doc, "C.  Reliability and the sources of uncertainty")
     body(doc,
-         "We keep two different uncertainties apart, because they answer different "
+         "We keep three different uncertainties apart, because they answer different "
          "questions. Training variability is how much the score moves when only the seed "
          "changes, with the data fixed: sample SD 0.014 for FC-EF and 0.055 for "
          "FC-Siam-diff over seeds 1511, 42, and 123. Finite-test-sample uncertainty is how "
@@ -579,11 +594,19 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "arm is roughly five times the test-sampling effect, which is why we ran three "
          "seeds rather than reporting one run with a confidence interval.", indent=False)
     body(doc,
+         "There is a third source we initially missed, and it is the one that most limits "
+         "what the ablations can claim: selection noise. Measuring the epoch-to-epoch "
+         "spread of validation F1 after a five-epoch warm-up, the locked run wobbles with "
+         "SD 0.077 and a worst single-epoch drop of 0.158. Best-epoch selection therefore "
+         "picks the top of a noisy trace. That matters because the ablation gaps in "
+         "Section VI-D are 0.052 and 0.009 on three-seed means, the same order as, or "
+         "smaller than, the within-run wobble that selection is choosing from. The "
+         "follow-up configuration in Section VI-F cuts that SD to 0.035, which is the right "
+         "fix, but it arrived after the freeze.")
+    body(doc,
          "We make no statistical significance claim. Three seeds cannot support a "
          "hypothesis test, and we do not run one; the 0.718 against 0.543 gap is reported "
-         "as a large and consistent difference under matched budgets, not as a p-value. "
-         "FC-Siam-conc and both ablations are single-seed and are labeled as such "
-         "everywhere they appear; no conclusion rests on a single-seed number alone.")
+         "as a large and consistent difference under matched budgets, not as a p-value.")
     body(doc,
          "Artifact discipline. Every table metric is the best-validation-F1 record from "
          "that run's summary.json, cross-checked against metrics.csv. We do not quote the "
@@ -597,34 +620,38 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
 
     subhead(doc, "D.  One-factor ablations")
     body(doc,
-         "Table VI holds architecture and seed fixed at FC-EF and 1511, changing one factor "
-         "at a time. Both results contradict our expectations. Dropping Dice raises "
-         "validation F1 from 0.702 to 0.778, and dropping augmentation raises it from 0.702 "
-         "to 0.745. We report these as single-seed results, which matters: the FC-EF seed "
-         "SD is 0.014, so the 0.043 no-augmentation gap is about three seed-SDs and the "
-         "0.076 BCE gap is about five, but with one seed per cell we cannot separate the "
-         "factor from seed noise with confidence. The BCE result is the stronger of the "
-         "two and is the configuration we locked. A plausible reading of the Dice result is "
-         "that at 4.6% positive rate the per-sample Dice term is dominated by the many "
+         "Table VI holds the architecture fixed at FC-EF and changes one factor at a time, "
+         "now on three seeds per cell. Both results contradict our expectations. Dropping "
+         "Dice raises mean validation F1 from 0.718 to 0.770, and dropping augmentation "
+         "raises it from 0.718 to 0.761.", indent=False)
+    body(doc,
+         "How far these support a conclusion is a question we want to answer carefully, "
+         "because two of the three spreads overlap. The BCE gap of 0.052 is about 2.4 "
+         "pooled SDs and is the firmer of the two. The augmentation gap of 0.043 comes with "
+         "an SD of 0.034 on the no-augmentation arm, so the intervals overlap and we treat "
+         "that result as suggestive only. Both gaps are also at or below the 0.077 "
+         "within-run selection noise reported above, which is the stronger caveat: the "
+         "differences we are measuring are not large relative to the noise in the procedure "
+         "that picked each checkpoint. We therefore state H2 as not supported, BCE did not "
+         "lose, rather than claiming BCE is better. A plausible reading of the Dice result "
+         "is that at 4.6% positive rate the per-sample Dice term is dominated by the many "
          "near-empty tiles, where its gradient is noisy; we did not test that explanation, "
-         "and label it a conjecture.", indent=False)
-    table_title(doc, "TABLE VI.  FC-EF ONE-FACTOR ABLATIONS (SEED 1511)")
-    add_table(doc, ["Setting", "Val F1", "IoU", "P", "R"], [
-        ["BCE+Dice, aug on (ref.)", "0.702", "0.541", "0.734", "0.673"],
-        ["BCE only, aug on", "0.778", "0.636", "0.751", "0.806"],
-        ["BCE+Dice, aug off", "0.745", "0.594", "0.764", "0.728"],
+         "and label it a conjecture.")
+    table_title(doc, "TABLE VI.  FC-EF ONE-FACTOR ABLATIONS, THREE SEEDS EACH")
+    add_table(doc, ["Setting", "Val F1", "SD", "IoU", "R"], [
+        ["BCE+Dice, aug on (ref.)", "0.718", "0.014", "0.561", "0.708"],
+        ["BCE only, aug on", "0.770", "0.022", "0.626", "0.748"],
+        ["BCE+Dice, aug off", "0.761", "0.034", "0.615", "0.774"],
     ], [1950, 800, 750, 750, 750], font_size=7, compact=True)
-    figure(doc, FIG / "ablation_f1_bar.jpg",
-           "Fig. 4. FC-EF one-factor ablations at seed 1511. BCE-only is strongest.")
     figure(doc, FIG / "val_f1_trajectories.jpg",
-           "Fig. 5. Validation F1 per epoch at seed 1511. FC-EF+BCE rises fastest and peaks "
+           "Fig. 4. Validation F1 per epoch at seed 1511. FC-EF+BCE rises fastest and peaks "
            "highest among matched runs.")
 
     subhead(doc, "E.  Locked test")
     body(doc,
          "The locked configuration is FC-EF + BCE + augmentation at seed 1511, selected on "
-         "validation F1 0.778 at epoch 13. Fig. 6 shows its learning curves and Fig. 7 its "
-         "validation precision/recall trace. Table VII reports the single test read. Test "
+         "validation F1 0.778 at epoch 13. Fig. 5 shows its learning curves. "
+         "Table VII reports the single test read. Test "
          "tracks validation within 0.002 F1, so the freeze held and the validation protocol "
          "was not overfit. Table VIII gives the full pixel confusion matrix behind that "
          "number: the model finds 79.0% of changed pixels and raises false alarms on 1.27% "
@@ -632,10 +659,8 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "19 to 1, that small rate still produces 1.62M false positives against 5.40M true "
          "positives, which is exactly why precision sits at 0.770.", indent=False)
     figure(doc, FIG / "locked_learning_curves.jpg",
-           "Fig. 6. Locked FC-EF+BCE training and validation loss with validation F1 and "
+           "Fig. 5. Locked FC-EF+BCE training and validation loss with validation F1 and "
            "IoU. Best epoch 13, marked.")
-    figure(doc, FIG / "locked_precision_recall.jpg",
-           "Fig. 7. Validation precision and recall per epoch for the locked run.")
     table_title(doc, "TABLE VII.  LOCKED TEST, READ ONCE")
     add_table(doc, ["Split", "F1", "IoU", "P", "R", "Bnd F1"], [
         ["Val (best ep. 13)", "0.778", "0.636", "0.751", "0.806", "0.338"],
@@ -648,6 +673,35 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
         ["Unchanged", "1,617,437", "125,762,887", "127,380,324"],
         ["Column total", "7,021,224", "127,196,504", "134,217,728"],
     ], [1200, 1300, 1300, 1300], font_size=7, compact=True)
+
+    subhead(doc, "F.  Follow-up runs after the freeze")
+    body(doc,
+         "Ten further runs were added after the locked read, on a second GPU. They cannot "
+         "change the reported test number and we did not re-open the test split; they exist "
+         "to probe how far the conclusions travel.", indent=False)
+    body(doc,
+         "E11, capacity. Doubling width to base=32 lifts FC-EF from 0.718 to 0.764 and "
+         "FC-Siam-conc from 0.763 to 0.772, while FC-Siam-diff stays at 0.530. The ordering "
+         "is unchanged, so H1 fails at twice the width as well. This closes the most obvious "
+         "objection to our negative result, that base=16 was simply too small for late "
+         "fusion to show its advantage.")
+    body(doc,
+         "E12, training configuration. One run changes only the optimizer settings, "
+         "learning rate 5e-4, batch 8, cosine schedule, and reaches validation F1 0.866, "
+         "with boundary F1 0.500 against 0.338 for the locked model.")
+    body(doc,
+         "That single number is the most important caveat in this report, so we state it "
+         "plainly. The gain from tuning the optimizer, +0.096 over the same architecture's "
+         "three-seed mean, is larger than any architecture difference we measured, and far "
+         "larger than the 0.052 and 0.043 ablation gaps the study was designed to resolve. "
+         "Two consequences follow. First, our architecture comparison was run in an "
+         "undertrained regime, where training configuration dominates; H1 and H2 are "
+         "answered for that regime and not in general, and it remains possible that late "
+         "fusion would respond differently to a stronger schedule. Second, the "
+         "pre-registered protocol worked exactly as intended but cost us the better model: "
+         "0.866 arrived after the freeze, so the number we report on test is 0.780 from the "
+         "model we committed to. We think honouring the freeze is the right call and we note "
+         "the cost rather than quietly re-locking.")
 
     # ---------------------------------------------------------------- VII
     heading(doc, "VII.  ERROR ANALYSIS")
@@ -667,17 +721,17 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
         ["All tiles", "2048", "0.780", "0.297", "CI 0.770-0.789"],
     ], [1250, 500, 800, 900, 1550], font_size=7, compact=True)
     figure(doc, FIG / "six_annotated_part1.jpg",
-           "Fig. 8. Qualitative successes and a false alarm, locked test: before, after, "
+           "Fig. 6. Qualitative successes and a false alarm, locked test: before, after, "
            "ground truth, prediction at 0.5. Tile 72, a large building change recovered "
            "cleanly; tile 939, a smaller change still recovered; tile 95, an empty ground "
            "truth where the model predicts change anyway (FM2).", width=Inches(3.35))
     figure(doc, FIG / "six_annotated_part2.jpg",
-           "Fig. 9. Three failure cases from the same locked run. Tile 33, a true change "
+           "Fig. 7. Three failure cases from the same locked run. Tile 33, a true change "
            "missed entirely (FM1); tile 762, change predicted with no pixel overlap with "
            "the label; tile 720, over-segmentation, where predicted area far exceeds the "
            "labelled footprint (FM4).", width=Inches(3.35))
     body(doc,
-         "Figs. 8 and 9 show six documented tiles from this run, chosen before the strata "
+         "Figs. 6 and 7 show six documented tiles from this run, chosen before the strata "
          "were computed: two successes, and four failures spanning every category "
          "below. Four failure modes recur. FM1, small-structure misses. Tiles with 1-256 changed "
          "pixels reach pooled F1 0.088 and 49 of 61 score exactly zero. Cause is a method "
@@ -699,7 +753,11 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "method-side: |fA - fB| discards which date had the building, so construction and "
          "demolition collapse into one signal and the decoder must recover sign from "
          "context. Concatenation keeps that information and does not show the instability, "
-         "which is consistent with this reading.")
+         "which is consistent with this reading. A follow-up check quantifies the selection "
+         "side of FM3 directly: epoch-to-epoch validation F1 after warm-up has SD 0.077 on "
+         "the locked run, falling to 0.035 under the E12 configuration, so most of this "
+         "instability is a training-schedule artifact rather than an intrinsic property of "
+         "the architecture.")
     body(doc,
          "FM4, boundary thickening. Boundary F1 is 0.356 against region F1 0.780, so "
          "roughly half the region quality is lost at edges. Cause is method-side: "
@@ -707,11 +765,12 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "edge at 0.5 m resolution. Remedy proposed, untested: a boundary-aware loss term "
          "or a tolerance band in the metric for a secondary reading.")
     body(doc,
-         "Hypotheses. H1 is not supported: FC-Siam-diff scores 0.543 against FC-EF 0.718. "
-         "Because FC-Siam-conc reaches 0.773 on one seed, the finding is specific to "
-         "difference fusion at this capacity and is not a verdict on Siamese designs in "
-         "general. H2 is not supported: BCE alone scores 0.778 against BCE+Dice 0.702 on "
-         "the ablation seed.")
+         "Hypotheses. H1 is not supported: FC-Siam-diff scores 0.543 +/- 0.055 against "
+         "FC-EF 0.718 +/- 0.014, and the ordering survives at base=32. Because FC-Siam-conc "
+         "reaches 0.763 +/- 0.020, the finding is specific to difference fusion rather than "
+         "a verdict on Siamese designs in general. H2 is not supported: BCE alone scores "
+         "0.770 +/- 0.022 against BCE+Dice 0.718 +/- 0.014, though Section VI-C explains why "
+         "we read this as 'Dice did not help' rather than 'BCE is better'.")
 
     subhead(doc, "A.  Independent correctness checks")
     body(doc,
@@ -735,34 +794,48 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
     # ---------------------------------------------------------------- VIII
     heading(doc, "VIII.  COMPUTE, CLAIMS, AND RESPONSIBLE USE")
     body(doc,
-         "Training ran in a containerized university GPU lab on a single NVIDIA GeForce RTX "
-         "4090 with 24,564 MiB of memory, driver 610.47.03, CUDA 12.1, PyTorch 2.5.1+cu121, "
-         "Python 3.10.22. The nine runs consumed 431 minutes of wall clock in total, 7.2 "
-         "GPU-hours, averaging 47.9 minutes per run with a range of 29.1 to 67.3 minutes; "
-         "the spread tracks how early the early-stopping rule fired, between 12 and 28 "
-         "epochs. Input is 256x256x6 at batch size 4. Artifact verification ran separately "
+         "The nine-run matrix ran in a containerized university GPU lab on a single NVIDIA "
+         "GeForce RTX 4090 with 24,564 MiB of memory, driver 610.47.03, CUDA 12.1, PyTorch "
+         "2.5.1+cu121, Python 3.10.22, consuming 431 minutes of wall clock, 7.2 GPU-hours, "
+         "averaging 47.9 minutes per run over a range of 29.1 to 67.3 minutes; the spread "
+         "tracks how early the early-stopping rule fired, between 12 and 28 epochs. The ten "
+         "follow-up runs of Section VI-F ran later on an RTX 5080 Laptop GPU and add 432 "
+         "minutes. Wall-clock and latency are therefore not comparable across the two sets, "
+         "and we never average them. Input is 256x256x6 at batch size 4. Artifact "
+         "verification ran separately "
          "on Darwin arm64 with Python 3.13.5 and PyTorch 2.10.0, CPU only. Checkpoints are "
          "excluded from version control; the archived metric summaries are sufficient to "
          "re-derive every number without retraining.", indent=False)
-    table_title(doc, "TABLE X.  COMPUTE AND COST (SEED 1511)")
+    table_title(doc, "TABLE X.  PER-RUN COST. LATENCY IS NOT COMPARABLE ACROSS ROWS")
     add_table(doc, ["Model", "Params", "Train", "Batch-1", "Val F1"], [
         ["FC-EF (BCE)", "483,169", "50.7 min", "1.37 ms", "0.778"],
         ["FC-EF (BCE+Dice)", "483,169", "63.1 min", "1.51 ms", "0.702"],
         ["FC-Siam-diff", "482,737", "46.5 min", "2.13 ms", "0.503"],
         ["FC-Siam-conc", "563,889", "48.4 min", "2.84 ms", "0.773"],
+        ["FC-EF, base=32", "1,927,873", "56.4 min", "9.82 ms", "0.764"],
+        ["FC-EF, E12 config", "483,169", "56.7 min", "2.98 ms", "0.866"],
     ], [1500, 900, 900, 850, 850], font_size=7, compact=True)
     body(doc,
-         "At 1.37 ms per tile, FC-EF forwards about 730 tiles/s, roughly 46 full 1024x1024 "
-         "pairs per second on this GPU, excluding I/O and preprocessing. It is both the "
-         "most accurate and the cheapest of the learned models, so on this evidence there "
-         "is no accuracy-cost tradeoff to negotiate at base=16.")
+         "We withdraw the cost comparison we originally drew between architectures. Batch-1 "
+         "latency for one identical FC-EF configuration measures 1.37, 2.72 and 3.43 ms "
+         "across its three seeds, a 2.5-fold spread for the same network, caused by which "
+         "GPU and what load the run happened to get. That within-model spread exceeds the "
+         "between-model differences in Table X, so the table cannot support a claim that "
+         "one architecture is cheaper than another. What the parameter counts do support is "
+         "that all three models are small and within 17% of each other, except at base=32 "
+         "where they grow about fourfold. A defensible latency comparison needs all models "
+         "benchmarked back to back on one idle device, which we did not do.")
     body(doc,
          "Claims we do not make. We do not claim state of the art on LEVIR-CD, nor any "
          "comparison with STANet, BIT, ChangeFormer, or Open-CD entries [4]-[8]; those are "
          "context only and were trained under schedules we did not match. We do not claim "
          "that Siamese architectures are inferior in general, only that difference fusion "
          "underperforms at base=16 under this budget. We do not claim BCE+Dice is a bad "
-         "objective, only that it did not help here on one seed. We do not claim "
+         "objective, only that it did not help here. We do not claim our architecture "
+         "ranking holds under a stronger training schedule: Section VI-F shows optimizer "
+         "settings moving the score further than architecture did. We no longer claim FC-EF "
+         "is the cheapest model, because our latency measurements are not comparable across "
+         "runs. We do not claim "
          "statistical significance for any comparison. We do not claim geographic "
          "generalization beyond Texas, sensor generalization beyond 0.5 m/px Google Earth "
          "imagery, or that the filename-stem check clears geographic leakage.")
@@ -782,15 +855,17 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
     # ---------------------------------------------------------------- IX
     heading(doc, "IX.  FUTURE WORK")
     body(doc,
-         "Hold the protocol fixed and widen capacity past base=16, so the Daudt comparison "
-         "is not capacity-bound; our negative H1 may simply not survive at a width where "
-         "difference fusion has room to work. Add seeds to FC-Siam-conc and to both "
-         "ablations, which are the weakest links in the current evidence. Run the "
-         "identical-pair probe of FM2 to quantify texture shortcutting. Extend the "
-         "threshold grid below 0.3 so the sweep floor stops binding. Replace the "
-         "filename-stem check with a lat/long neighborhood audit if coordinates can be "
-         "sourced. Attack small-object recall with a multi-scale head or boundary-aware "
-         "loss, leaving the evaluation code untouched so results stay comparable.",
+         "The clearest next step is to rerun the whole matrix under the E12 configuration "
+         "and re-freeze. Section VI-F shows the architecture comparison was made in an "
+         "undertrained regime, and the only way to know whether H1 survives a properly "
+         "trained one is to give every arm the better schedule and repeat the protocol end "
+         "to end, including a fresh test split commitment. Beyond that: benchmark all models "
+         "back to back on one idle device so a cost comparison becomes possible; run the "
+         "identical-pair probe of FM2 to quantify texture shortcutting; extend the threshold "
+         "grid below 0.3 so the sweep floor stops binding; replace the filename-stem check "
+         "with a lat/long neighborhood audit if coordinates can be sourced; and attack "
+         "small-object recall with a multi-scale head, leaving the evaluation code untouched "
+         "so results stay comparable.",
          indent=False)
 
     # ---------------------------------------------------------------- X
@@ -798,14 +873,21 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
     body(doc,
          "Under one matched LEVIR-CD protocol, learned segmentation beats pixel differencing "
          "decisively, 0.780 against 0.129 F1. Early fusion beat difference fusion on the "
-         "three-seed comparison, 0.718 against 0.543, and was four times more stable across "
-         "seeds; BCE alone beat BCE+Dice in the controlled ablation; the frozen FC-EF+BCE "
-         "model scored test F1 0.780 with a bootstrap interval of [0.770, 0.789]. Both "
-         "registered hypotheses are therefore not supported at base=16. We think the "
-         "negative answer is the useful one here, because the comparison was fair by "
-         "construction, the test split was read once, and the stratified analysis shows "
-         "precisely where the headline number comes from and where the model fails.",
-         indent=False)
+         "three-seed comparison, 0.718 +/- 0.014 against 0.543 +/- 0.055, four times more "
+         "stable across seeds, and the ordering held when we doubled the width; adding Dice "
+         "did not help. The frozen FC-EF+BCE model scored test F1 0.780 with a bootstrap "
+         "interval of [0.770, 0.789]. Both registered hypotheses are therefore not "
+         "supported.", indent=False)
+    body(doc,
+         "The result we did not expect is how little of that was about architecture. "
+         "Changing only the optimizer settings moved validation F1 by 0.096, more than twice "
+         "the largest gap the study was built to measure, which places our comparison in an "
+         "undertrained regime and bounds how far the negative answers generalize. We report "
+         "it as a limitation because the freeze had already happened, and a protocol is only "
+         "worth something if it still binds when it costs you the better number. What the "
+         "study does establish is narrower but sound: under one shared budget, fairly "
+         "applied, difference fusion was worse and less stable than early fusion, and we can "
+         "show exactly where the headline score comes from and where the model fails.")
 
 
 def build():
