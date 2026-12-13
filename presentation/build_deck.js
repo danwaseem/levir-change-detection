@@ -41,11 +41,11 @@ const THEME = {
 
 // speaker, seconds. Main sequence sums to 480 s = 8:00.
 const TIMING = [
-  ["Sneha", 25], ["Sneha", 45], ["Sneha", 55],
-  ["Ritika", 55], ["Ritika", 45],
-  ["Danish", 65], ["Danish", 50],
-  ["Rajesh", 50], ["Rajesh", 55],
-  ["Ritika", 35],
+  ["Sneha", 25], ["Sneha", 45], ["Sneha", 50],
+  ["Ritika", 50], ["Ritika", 40],
+  ["Danish", 60], ["Danish", 45], ["Danish", 45],
+  ["Rajesh", 45], ["Rajesh", 45],
+  ["Ritika", 30],
 ];
 
 const pres = new pptxgen();
@@ -291,7 +291,7 @@ function hdr(cells) {
 
   cue(s, mainIdx);
   s.addNotes(
-    "Sneha, 55 s. Three beats. One, the split is grouped by image pair, so no tile from a pair " +
+    "Sneha, 50 s. Three beats. One, the split is grouped by image pair, so no tile from a pair " +
     "can straddle two splits. Two, the test set was frozen on 8 November, before we had results, " +
     "it is gated in code, and it was read once. Three, we audited and reported the messy samples " +
     "instead of dropping them. If asked why we kept the grey masks: 709 pixels out of 134 million, " +
@@ -344,7 +344,7 @@ function hdr(cells) {
 
   cue(s, mainIdx);
   s.addNotes(
-    "Ritika, 55 s. Walk the three cards left to right: the reference tells us the floor, FC-EF is " +
+    "Ritika, 50 s. Walk the three cards left to right: the reference tells us the floor, FC-EF is " +
     "the strong baseline, the Siamese pair is what we are actually investigating. The only " +
     "difference between diff and conc is how the two encoders' features are fused. Then the " +
     "right-hand list: everything there is identical across all three arms, which is what makes " +
@@ -397,19 +397,20 @@ function hdr(cells) {
     "Only the named factor ever changes",
   ], { x: M + 8.0, y: 1.65, w: 4.13, h: 2.0, fontSize: 13, objectName: "ident-b" });
 
-  stat(s, M + 8.0, 3.85, 2.1, `${D.compute.gpu_hours} h`, "total GPU time", THEME.colors.accent1);
-  stat(s, M + 10.0, 3.85, 2.1, String(D.compute.n_runs), "full training runs", THEME.colors.accent1);
+  stat(s, M + 8.0, 3.85, 2.1, `${D.compute.matrix_gpu_hours} h`, "GPU time, main matrix", THEME.colors.accent1);
+  stat(s, M + 10.0, 3.85, 2.1, String(D.compute.matrix_n_runs), "runs in the matrix", THEME.colors.accent1);
 
   s.addText(
     `${D.compute.gpu} · ${D.compute.cuda} · PyTorch ${D.compute.torch} · ` +
-    `${D.compute.mean_minutes} min mean per run (${D.compute.min_minutes}–${D.compute.max_minutes})`,
-    { x: M, y: 5.25, w: W - 2 * M, h: 0.32, fontSize: 12, italic: true,
+    `${D.compute.matrix_mean_minutes} min mean per run (${D.compute.matrix_min_minutes}–${D.compute.matrix_max_minutes}). ` +
+    `${D.compute.followup_n_runs} later runs used a second GPU and are timed separately.`,
+    { x: M, y: 5.25, w: W - 2 * M, h: 0.6, fontSize: 12, italic: true, valign: "top",
       color: THEME.colors.accent4, isTextBox: true, margin: 0, objectName: "compute-line" }
   );
 
   cue(s, mainIdx);
   s.addNotes(
-    "Ritika, 45 s. The table is the whole design: one principal comparison on three seeds, and " +
+    "Ritika, 40 s. The table is the whole design: one principal comparison on three seeds, and " +
     "two ablations that each change exactly one factor. The amber box is the fairness point and " +
     "the one I would defend hardest: nobody tuned anything, so no arm got a head start. Say the " +
     "limitation out loud, that these are not each architecture's best possible score. Then the " +
@@ -429,8 +430,8 @@ function hdr(cells) {
     pres.ChartType.bar,
     [{
       name: "Validation F1",
-      labels: ["Abs-diff\nreference", "FC-Siam-diff\n(3 seeds)", "FC-EF\n(3 seeds)", "FC-Siam-conc\n(1 seed)", "FC-EF + BCE\n(locked)"],
-      values: [D.absdiff.f1, sd.mean, ef.mean, D.singles["FC-Siam-conc"].f1, D.singles["FC-EF BCE"].f1],
+      labels: ["Abs-diff\nreference", "FC-Siam-diff\n(3 seeds)", "FC-EF\n(3 seeds)", "FC-Siam-conc\n(3 seeds)", "FC-EF + BCE\n(3 seeds)"],
+      values: [D.absdiff.f1, sd.mean, ef.mean, D.principal["FC-Siam-conc"].f1.mean, D.principal["FC-EF BCE"].f1.mean],
     }],
     {
       x: M, y: 1.25, w: 7.5, h: 3.25,
@@ -457,6 +458,7 @@ function hdr(cells) {
       hdr(["Arm", "Mean val F1", "Sample SD", "Seeds"]),
       ["FC-EF", ef.mean.toFixed(3), ef.sd.toFixed(3), ef.seeds.join(", ")],
       ["FC-Siam-diff", sd.mean.toFixed(3), sd.sd.toFixed(3), sd.seeds.join(", ")],
+      ["FC-Siam-conc", D.principal["FC-Siam-conc"].f1.mean.toFixed(3), D.principal["FC-Siam-conc"].f1.sd.toFixed(3), D.principal["FC-Siam-conc"].f1.seeds.join(", ")],
     ],
     Object.assign({}, TBL, { x: M, y: 4.7, w: 7.5, colW: [2.0, 1.9, 1.7, 1.9], rowH: 0.36, fontSize: 12, objectName: "seed-table" })
   );
@@ -469,14 +471,14 @@ function hdr(cells) {
     x: M + 8.0, y: 4.78, w: 4.13, h: 0.4, align: "center", fontSize: 16, bold: true,
     color: "FFFFFF", isTextBox: true, margin: 0, objectName: "h1-txt",
   });
-  s.addText("Siam-diff 0.543 vs FC-EF 0.718", {
+  s.addText(`Siam-diff ${sd.mean.toFixed(3)} vs FC-EF ${ef.mean.toFixed(3)} — and at width 32 too`, {
     x: M + 8.0, y: 5.18, w: 4.13, h: 0.4, align: "center", fontSize: 12.5,
     color: "FFFFFF", isTextBox: true, margin: 0, objectName: "h1-sub",
   });
 
   cue(s, mainIdx);
   s.addNotes(
-    "Danish, 65 s. Bottom line first: early fusion wins and H1 is not supported. Then the " +
+    "Danish, 60 s. Bottom line first: early fusion wins and H1 is not supported. Then the " +
     "nuance that matters, and expect a question on it: FC-Siam-conc reaches 0.773, so this is " +
     "not a verdict on Siamese designs in general, it is specific to difference fusion. " +
     "Second point, stability: sample SD 0.014 for FC-EF against 0.055 for Siam-diff, four times " +
@@ -497,7 +499,7 @@ function hdr(cells) {
     [{
       name: "Validation F1",
       labels: ["BCE+Dice\n+ aug", "BCE only\n+ aug", "BCE+Dice\nno aug"],
-      values: [D.singles["FC-EF BCE+Dice"].f1, D.singles["FC-EF BCE"].f1, D.singles["FC-EF no-aug"].f1],
+      values: [D.principal["FC-EF"].f1.mean, D.principal["FC-EF BCE"].f1.mean, D.principal["FC-EF no-aug"].f1.mean],
     }],
     {
       x: M, y: 1.3, w: 5.6, h: 3.5,
@@ -513,7 +515,7 @@ function hdr(cells) {
     }
   );
 
-  s.addText("FC-EF, seed 1511; one factor changes at a time", {
+  s.addText("FC-EF, three seeds per cell; one factor changes at a time", {
     x: M, y: 4.85, w: 5.6, h: 0.3, fontSize: 11, italic: true, color: THEME.colors.accent4,
     isTextBox: true, margin: 0, objectName: "abl-cap",
   });
@@ -524,8 +526,9 @@ function hdr(cells) {
     color: THEME.colors.accent3, isTextBox: true, margin: 0, objectName: "h2-hd",
   });
   s.addText(
-    "Dropping Dice raised F1 from 0.702 to 0.778. Dropping augmentation also helped, " +
-    "0.702 to 0.745. We expected the opposite on both.",
+    `Dropping Dice raised mean F1 from ${D.principal["FC-EF"].f1.mean.toFixed(3)} to ` +
+    `${D.principal["FC-EF BCE"].f1.mean.toFixed(3)}. Dropping augmentation also helped, ` +
+    `to ${D.principal["FC-EF no-aug"].f1.mean.toFixed(3)}. We expected the opposite on both.`,
     { x: M + 6.35, y: 1.85, w: 5.5, h: 0.95, fontSize: 13.5, color: C.text1, isTextBox: true, margin: 0, objectName: "h2-txt" }
   );
 
@@ -534,18 +537,79 @@ function hdr(cells) {
     isTextBox: true, margin: 0, objectName: "push-hd",
   });
   bullets(s, [
-    "FC-EF seed SD is 0.014, so the BCE gap is ~5 SDs and the aug gap ~3",
-    "But these are single-seed cells; we cannot fully separate factor from seed noise",
-    "Conjecture, untested: at 4.6% positives the per-sample Dice term is dominated by near-empty tiles, making its gradient noisy",
-  ], { x: M + 6.1, y: 3.6, w: 6.05, h: 2.0, fontSize: 13, objectName: "push-b" });
+    `Within-run selection noise is SD ${D.stability.baseline_sd} — larger than either gap`,
+    "So we say Dice did not help, not that BCE is better",
+    "The aug arm's own SD is 0.034, so those intervals overlap",
+    "Conjecture, untested: at 4.6% positives the per-sample Dice term is dominated by near-empty tiles",
+  ], { x: M + 6.1, y: 3.6, w: 6.05, h: 2.0, fontSize: 12.5, objectName: "push-b" });
 
   cue(s, mainIdx);
   s.addNotes(
-    "Danish, 50 s. Both ablations went against our hypothesis, and we are reporting that " +
+    "Danish, 45 s. Both ablations went against our hypothesis, and we are reporting that " +
     "straight. BCE alone beats BCE+Dice by 0.076, and no augmentation beats augmentation by " +
     "0.043. Then immediately qualify it, because this is where an examiner will press: these " +
     "are single-seed cells. Five seed-SDs is suggestive, three is not conclusive. If asked why " +
     "Dice hurt, give the conjecture and label it a conjecture. We did not test it."
+  );
+  mainIdx++;
+}
+
+/* ================================================== 8 FOLLOW-UP / THE CAVEAT */
+{
+  const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Results" });
+  s.addText("What we found after the freeze", { placeholder: "title" });
+
+  card(s, M, 1.28, 5.9, 1.95, "e11-card");
+  s.addText("E11 — double the width", {
+    x: M + 0.25, y: 1.43, w: 5.4, h: 0.32, fontSize: 14, bold: true,
+    color: THEME.colors.accent1, isTextBox: true, margin: 0, objectName: "e11-hd",
+  });
+  s.addText(
+    `At base=32: FC-EF ${D.followup["FC-EF b32"].f1.toFixed(3)}, ` +
+    `Siam-conc ${D.followup["FC-Siam-conc b32"].f1.toFixed(3)}, ` +
+    `Siam-diff ${D.followup["FC-Siam-diff b32"].f1.toFixed(3)}. ` +
+    "The ordering holds, so H1 fails at twice the capacity too — our negative result was not just a small-model artifact.",
+    { x: M + 0.25, y: 1.78, w: 5.4, h: 1.3, fontSize: 13, color: C.text1, isTextBox: true, margin: 0, objectName: "e11-t" }
+  );
+
+  s.addShape(pres.ShapeType.roundRect, {
+    x: M + 6.2, y: 1.28, w: 5.93, h: 1.95, rectRadius: 0.08,
+    fill: { color: THEME.colors.accent2 }, line: { color: THEME.colors.accent2 }, objectName: "e12-card",
+  });
+  s.addText("E12 — change only the optimizer", {
+    x: M + 6.45, y: 1.43, w: 5.4, h: 0.32, fontSize: 14, bold: true,
+    color: "FFFFFF", isTextBox: true, margin: 0, objectName: "e12-hd",
+  });
+  s.addText(
+    `lr 5e-4, batch 8, cosine schedule → val F1 ${D.followup["FC-EF E12"].f1.toFixed(3)}, ` +
+    `boundary F1 ${D.followup["FC-EF E12"].boundary_f1.toFixed(3)}. ` +
+    "Same architecture. Same data. Same metric.",
+    { x: M + 6.45, y: 1.78, w: 5.4, h: 1.3, fontSize: 13, color: "FFFFFF", isTextBox: true, margin: 0, objectName: "e12-t" }
+  );
+
+  s.addText("Why this is the most important slide in the deck", {
+    x: M, y: 3.45, w: W - 2 * M, h: 0.35, fontSize: 15, bold: true, color: THEME.colors.accent3,
+    isTextBox: true, margin: 0, objectName: "caveat-hd",
+  });
+  bullets(s, [
+    `Tuning the optimizer moved F1 by +0.096 — more than twice the largest gap our study was built to measure`,
+    "So the architecture comparison ran in an undertrained regime, where training config dominates",
+    "H1 and H2 are answered for that regime, not in general — late fusion might respond differently to a better schedule",
+    `It also halves selection noise: epoch-to-epoch SD ${D.stability.baseline_sd} → ${D.stability.stabilized_sd}`,
+    "0.866 arrived after the freeze, so we report 0.780 from the model we committed to. The protocol cost us the better number, and we kept it anyway",
+  ], { x: M, y: 3.82, w: W - 2 * M, h: 2.3, fontSize: 13.5, objectName: "caveat-b" });
+
+  cue(s, mainIdx);
+  s.addNotes(
+    "Danish, 45 s. This is the slide to get right, and the one an examiner will respect. " +
+    "E11 first, quickly: we doubled the width, the ordering held, so H1 failing was not a " +
+    "small-model artifact. Then E12, and do not soften it: changing only the optimizer " +
+    "settings gained 0.096, more than twice the biggest architecture gap we measured. That " +
+    "means our comparison was made in an undertrained regime. Say explicitly what that does " +
+    "and does not cost us: it does not make the comparison unfair, every arm had the same " +
+    "budget, but it does bound the claim to that regime. Finish on the freeze: 0.866 came " +
+    "after we locked, so we report 0.780. A protocol only counts if it still binds when it " +
+    "costs you the better number."
   );
   mainIdx++;
 }
@@ -597,7 +661,7 @@ function hdr(cells) {
 
   cue(s, mainIdx);
   s.addNotes(
-    "Rajesh, 50 s. Give the five numbers quickly, then spend the time on the confusion matrix, " +
+    "Rajesh, 45 s. Give the five numbers quickly, then spend the time on the confusion matrix, " +
     "because it explains the precision. 79% recall on changed pixels, only 1.27% false-alarm " +
     "rate on unchanged ones, but the class ratio is 19 to 1, so that still produces 1.62 million " +
     "false positives. Point out boundary F1 0.356 in red, which is half the region F1 and sets " +
@@ -657,7 +721,7 @@ function hdr(cells) {
 
   cue(s, mainIdx);
   s.addNotes(
-    "Rajesh, 55 s. The strata table is the honest reading of our headline number: 0.780 is " +
+    "Rajesh, 45 s. The strata table is the honest reading of our headline number: 0.780 is " +
     "earned almost entirely on large-change tiles, 0.790 there against 0.088 on small ones. " +
     "Explain the pooled-versus-mean gap before anyone asks: 59% of tiles score zero because " +
     "1,113 of them contain no change at all, so any false positive scores zero with no recovery. " +
@@ -721,7 +785,7 @@ function hdr(cells) {
 
   cue(s, mainIdx);
   s.addNotes(
-    "Ritika, 35 s. Three numbers, then the point of the whole talk: a negative result from a " +
+    "Ritika, 30 s. Three numbers, then the point of the whole talk: a negative result from a " +
     "fair test is a real result. Do not apologise for H1 and H2 failing. Close on the four " +
     "reasons it counts, name one next step, and open for questions. Backup slides follow for Q&A."
   );

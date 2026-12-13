@@ -104,6 +104,126 @@
           "r": 0.402
         }
       ]
+    },
+    "FC-Siam-conc": {
+      "f1": {
+        "mean": 0.7632,
+        "sd": 0.0198,
+        "n": 3,
+        "values": [
+          0.7762,
+          0.773,
+          0.7404
+        ],
+        "seeds": [
+          42,
+          123,
+          1511
+        ]
+      },
+      "runs": [
+        {
+          "seed": 42,
+          "f1": 0.74,
+          "iou": 0.588,
+          "p": 0.83,
+          "r": 0.669
+        },
+        {
+          "seed": 123,
+          "f1": 0.776,
+          "iou": 0.634,
+          "p": 0.828,
+          "r": 0.731
+        },
+        {
+          "seed": 1511,
+          "f1": 0.773,
+          "iou": 0.63,
+          "p": 0.836,
+          "r": 0.719
+        }
+      ]
+    },
+    "FC-EF BCE": {
+      "f1": {
+        "mean": 0.77,
+        "sd": 0.0218,
+        "n": 3,
+        "values": [
+          0.787,
+          0.7777,
+          0.7454
+        ],
+        "seeds": [
+          42,
+          123,
+          1511
+        ]
+      },
+      "runs": [
+        {
+          "seed": 42,
+          "f1": 0.745,
+          "iou": 0.594,
+          "p": 0.799,
+          "r": 0.698
+        },
+        {
+          "seed": 123,
+          "f1": 0.787,
+          "iou": 0.649,
+          "p": 0.84,
+          "r": 0.74
+        },
+        {
+          "seed": 1511,
+          "f1": 0.778,
+          "iou": 0.636,
+          "p": 0.751,
+          "r": 0.806
+        }
+      ]
+    },
+    "FC-EF no-aug": {
+      "f1": {
+        "mean": 0.7607,
+        "sd": 0.0341,
+        "n": 3,
+        "values": [
+          0.7368,
+          0.7455,
+          0.7997
+        ],
+        "seeds": [
+          42,
+          123,
+          1511
+        ]
+      },
+      "runs": [
+        {
+          "seed": 42,
+          "f1": 0.8,
+          "iou": 0.666,
+          "p": 0.757,
+          "r": 0.847
+        },
+        {
+          "seed": 123,
+          "f1": 0.737,
+          "iou": 0.583,
+          "p": 0.727,
+          "r": 0.747
+        },
+        {
+          "seed": 1511,
+          "f1": 0.745,
+          "iou": 0.594,
+          "p": 0.764,
+          "r": 0.727
+        }
+      ]
     }
   },
   "singles": {
@@ -193,18 +313,64 @@
     "zero_f1_tiles": 1211,
     "zero_f1_pct": 59.1
   },
+  "followup": {
+    "FC-EF b32": {
+      "f1": 0.764,
+      "iou": 0.618,
+      "boundary_f1": 0.37,
+      "params": 1927873,
+      "minutes": 56.4
+    },
+    "FC-Siam-diff b32": {
+      "f1": 0.53,
+      "iou": 0.36,
+      "boundary_f1": 0.253,
+      "params": 1927009,
+      "minutes": 36.3
+    },
+    "FC-Siam-conc b32": {
+      "f1": 0.772,
+      "iou": 0.629,
+      "boundary_f1": 0.341,
+      "params": 2251617,
+      "minutes": 43.9
+    },
+    "FC-EF E12": {
+      "f1": 0.866,
+      "iou": 0.763,
+      "boundary_f1": 0.5,
+      "params": 483169,
+      "minutes": 56.7
+    }
+  },
+  "stability": {
+    "baseline_sd": 0.077,
+    "stabilized_sd": 0.035,
+    "baseline_drop": 0.158,
+    "stabilized_drop": 0.05,
+    "max_threshold_gain": 0.035
+  },
+  "latency_same_model_ms": [
+    1.37,
+    2.72,
+    3.43
+  ],
   "compute": {
     "gpu": "NVIDIA GeForce RTX 4090",
     "gpu_mem_mib": 24564,
     "cuda": "12.1 (PyTorch CUDA build)",
     "torch": "2.5.1+cu121",
     "python": "3.10.22",
-    "n_runs": 9,
-    "total_minutes": 431.0,
-    "gpu_hours": 7.2,
-    "mean_minutes": 47.9,
-    "min_minutes": 29.1,
-    "max_minutes": 67.3
+    "n_runs": 19,
+    "matrix_n_runs": 9,
+    "matrix_minutes": 431.0,
+    "matrix_gpu_hours": 7.2,
+    "matrix_mean_minutes": 47.9,
+    "matrix_min_minutes": 29.1,
+    "matrix_max_minutes": 67.3,
+    "followup_n_runs": 10,
+    "followup_minutes": 431.6,
+    "followup_gpu": "NVIDIA GeForce RTX 5080 Laptop GPU"
   },
   "e9": {
     "h_train": 0.186,
@@ -216,7 +382,7 @@
   "threshold_grid": {
     "low": 0.3,
     "high": 0.7,
-    "floor_hits": 8,
-    "n_runs": 9
+    "floor_hits": 11,
+    "n_runs": 19
   }
 }

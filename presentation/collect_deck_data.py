@@ -31,7 +31,22 @@ DEFAULT_LOCKED_RUN = "full_unet_bce_aug_seed1511_tile256"
 PRINCIPAL = {
     "FC-EF": "full_unet_bce_dice_aug_seed*_tile256",
     "FC-Siam-diff": "full_siamese_diff_bce_dice_aug_seed*_tile256",
+    "FC-Siam-conc": "full_siamese_conc_bce_dice_aug_seed*_tile256",
+    "FC-EF BCE": "full_unet_bce_aug_seed*_tile256",
+    "FC-EF no-aug": "full_unet_bce_dice_noaug_seed*_tile256",
 }
+# Follow-up runs added after the locked read; reported separately, never averaged
+# into the groups above. The glob patterns end in _tile256 so variant suffixes
+# (_b32, _lr..._cosine) cannot leak into a seed mean.
+FOLLOWUP = {
+    "FC-EF b32": "full_unet_bce_dice_aug_seed1511_tile256_b32",
+    "FC-Siam-diff b32": "full_siamese_diff_bce_dice_aug_seed1511_tile256_b32",
+    "FC-Siam-conc b32": "full_siamese_conc_bce_dice_aug_seed1511_tile256_b32",
+    "FC-EF E12": "full_unet_bce_aug_seed1511_tile256_lr0.0005_bs8_cosine",
+}
+# The nine-run matrix and the follow-ups used different GPUs, so their wall-clock
+# and latency are not comparable and must never be pooled into one mean.
+MATRIX_RUNS = 9
 
 
 def load(run: str) -> dict:
@@ -84,6 +99,29 @@ def main() -> int:
 
     all_runs = [json.loads(p.read_text()) for p in sorted(EXP.glob("*/summary.json"))]
     total_min = sum(r["total_minutes"] for r in all_runs)
+    # The original matrix is identified by the training host recorded in its
+    # config (the university CUDA lab, PROJECT_ROOT=/app/dl), not by folder
+    # name: the E10 seed runs reuse the plain _tile256 naming but ran later on
+    # a different GPU, so wall-clock and latency must not be pooled with them.
+    def on_lab_gpu(run_dir):
+        cfg = json.loads((run_dir / "config.json").read_text())
+        return str(cfg.get("PROJECT_ROOT", "")).startswith("/app/dl")
+
+    matrix = [
+        json.loads((d / "summary.json").read_text())
+        for d in sorted(EXP.iterdir())
+        if (d / "summary.json").exists() and on_lab_gpu(d)
+    ]
+
+    fm3 = json.loads((ROOT / "results" / "pending" / "fm3_selection_stability.json").read_text())
+    cmp_ = fm3["lr_batch_cosine_comparison"]
+    stability = {
+        "baseline_sd": round(cmp_["settled_sd"][0], 3),
+        "stabilized_sd": round(cmp_["settled_sd"][1], 3),
+        "baseline_drop": round(cmp_["max_epoch_drop"][0], 3),
+        "stabilized_drop": round(cmp_["max_epoch_drop"][1], 3),
+        "max_threshold_gain": round(fm3["max_threshold_gain_over_0.5"], 3),
+    }
 
     # Pixel confusion matrix for the locked read.
     with (locked_dir / "per_image_test_metrics.csv").open(newline="") as fh:
@@ -188,6 +226,21 @@ def main() -> int:
             "zero_f1_tiles": zero_f1,
             "zero_f1_pct": round(zero_f1 / len(per_tile) * 100, 1),
         },
+        "followup": {
+            label: {
+                "f1": round(load(run)["best_val_f1"], 3),
+                "iou": round(load(run)["val_iou"], 3),
+                "boundary_f1": round(load(run)["val_boundary_f1"], 3),
+                "params": load(run)["parameters"],
+                "minutes": round(load(run)["total_minutes"], 1),
+            }
+            for label, run in FOLLOWUP.items()
+        },
+        "stability": stability,
+        "latency_same_model_ms": sorted(
+            round(load(f"full_unet_bce_aug_seed{s}_tile256")["batch_one_inference_seconds"] * 1000, 2)
+            for s in (42, 123, 1511)
+        ),
         "compute": {
             "gpu": env["training_runs"]["gpu_sku"],
             "gpu_mem_mib": env["training_runs"]["gpu_memory_mib"],
@@ -195,11 +248,16 @@ def main() -> int:
             "torch": env["training_runs"]["torch_version_training"],
             "python": env["training_runs"]["python_version_training"],
             "n_runs": len(all_runs),
-            "total_minutes": round(total_min, 1),
-            "gpu_hours": round(total_min / 60, 1),
-            "mean_minutes": round(total_min / len(all_runs), 1),
-            "min_minutes": round(min(r["total_minutes"] for r in all_runs), 1),
-            "max_minutes": round(max(r["total_minutes"] for r in all_runs), 1),
+            # Matrix only: the figure we are entitled to quote as one machine.
+            "matrix_n_runs": len(matrix),
+            "matrix_minutes": round(sum(r["total_minutes"] for r in matrix), 1),
+            "matrix_gpu_hours": round(sum(r["total_minutes"] for r in matrix) / 60, 1),
+            "matrix_mean_minutes": round(sum(r["total_minutes"] for r in matrix) / len(matrix), 1),
+            "matrix_min_minutes": round(min(r["total_minutes"] for r in matrix), 1),
+            "matrix_max_minutes": round(max(r["total_minutes"] for r in matrix), 1),
+            "followup_n_runs": len(all_runs) - len(matrix),
+            "followup_minutes": round(total_min - sum(r["total_minutes"] for r in matrix), 1),
+            "followup_gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
         },
         "e9": {
             "h_train": round(-(train_p * math.log(train_p)
@@ -220,7 +278,11 @@ def main() -> int:
     print(f"  locked test F1 {data['locked']['f1']}  CI {data['locked']['ci']}")
     print(f"  FC-EF {data['principal']['FC-EF']['f1']['mean']} "
           f"+/- {data['principal']['FC-EF']['f1']['sd']}")
-    print(f"  compute {data['compute']['gpu_hours']} GPU-h over {data['compute']['n_runs']} runs")
+    print(f"  matrix {data['compute']['matrix_gpu_hours']} GPU-h over "
+          f"{data['compute']['matrix_n_runs']} runs; "
+          f"{data['compute']['followup_n_runs']} follow-up runs on a second GPU")
+    print(f"  E12 {data['followup']['FC-EF E12']['f1']}  "
+          f"selection SD {data['stability']['baseline_sd']} -> {data['stability']['stabilized_sd']}")
     return 0
 
 
