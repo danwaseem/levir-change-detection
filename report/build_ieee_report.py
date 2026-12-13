@@ -305,7 +305,8 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "Scope. This is a controlled course question answered with mixed evidence. We do "
          "not claim state-of-the-art LEVIR numbers, STANet reproduction, or readiness for "
          "city-scale monitoring. Section VIII lists the claims we explicitly do not make. "
-         "Every number below comes from an executed run archived under results/.")
+         "Table I summarizes the study in one view. Every number below comes from an "
+         "executed run archived under results/.")
 
     table_title(doc, "TABLE I.  PROJECT AT A GLANCE")
     add_table(doc, ["Item", "Our choice"], [
@@ -497,7 +498,8 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "identically to all three networks. No arm was restarted, extended, or re-rolled "
          "after a poor result. The consequence is stated plainly: our numbers are not each "
          "architecture's best attainable score, they are each architecture's score under "
-         "one shared budget, which is the only comparison this design supports.")
+         "one shared budget, which is the only comparison this design supports. Table IV lists "
+         "what was held constant and what was allowed to vary.")
 
     table_title(doc, "TABLE IV.  CONTROLLED DIFFERENCES BETWEEN ARMS")
     add_table(doc, ["Factor", "Across arms"], [
@@ -623,7 +625,8 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "Table VI holds the architecture fixed at FC-EF and changes one factor at a time, "
          "now on three seeds per cell. Both results contradict our expectations. Dropping "
          "Dice raises mean validation F1 from 0.718 to 0.770, and dropping augmentation "
-         "raises it from 0.718 to 0.761.", indent=False)
+         "raises it from 0.718 to 0.761. Fig. 4 plots the three cells with their seed "
+         "spread.", indent=False)
     body(doc,
          "How far these support a conclusion is a question we want to answer carefully, "
          "because two of the three spreads overlap. The BCE gap of 0.052 is about 2.4 "
@@ -643,9 +646,10 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
         ["BCE only, aug on", "0.770", "0.022", "0.626", "0.748"],
         ["BCE+Dice, aug off", "0.761", "0.034", "0.615", "0.774"],
     ], [1950, 800, 750, 750, 750], font_size=7, compact=True)
-    figure(doc, FIG / "val_f1_trajectories.jpg",
-           "Fig. 4. Validation F1 per epoch at seed 1511. FC-EF+BCE rises fastest and peaks "
-           "highest among matched runs.")
+    figure(doc, FIG / "ablation_f1_bar.jpg",
+           "Fig. 4. FC-EF one-factor ablations, three seeds each. Error bars are the sample "
+           "SD; the no-augmentation interval overlaps the reference, which is why we call "
+           "that result suggestive only.")
 
     subhead(doc, "E.  Locked test")
     body(doc,
@@ -676,7 +680,7 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
 
     subhead(doc, "F.  Follow-up runs after the freeze")
     body(doc,
-         "Ten further runs were added after the locked read, on a second GPU. They cannot "
+         "Eleven further runs were added after the locked read, on a second GPU. They cannot "
          "change the reported test number and we did not re-open the test split; they exist "
          "to probe how far the conclusions travel.", indent=False)
     body(doc,
@@ -690,7 +694,19 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "learning rate 5e-4, batch 8, cosine schedule, and reaches validation F1 0.866, "
          "with boundary F1 0.500 against 0.338 for the locked model.")
     body(doc,
-         "That single number is the most important caveat in this report, so we state it "
+         "Boundary-aware loss. A one-factor loss swap on the locked configuration reaches "
+         "validation F1 0.792 and boundary F1 0.421 at its best epoch, against 0.778 and "
+         "0.338, which is the FM4 remedy of Section VII working as predicted. The run was "
+         "interrupted before its budget ended and wrote no summary, so it is indicative "
+         "only; we record it because it is the one follow-up that tests a proposed remedy "
+         "rather than a fixed setting.")
+    figure(doc, FIG / "followup_f1_bar.jpg",
+           "Fig. 6. Post-freeze runs against the locked model. Boundary F1 moves "
+           "proportionally further than region F1 in every case, so the edge weakness of FM4 "
+           "is the most tractable of our failure modes.")
+    body(doc,
+         "Fig. 6 puts all three against the locked model. The E12 number is the most important "
+         "caveat in this report, so we state it "
          "plainly. The gain from tuning the optimizer, +0.096 over the same architecture's "
          "three-seed mean, is larger than any architecture difference we measured, and far "
          "larger than the 0.052 and 0.043 ablation gaps the study was designed to resolve. "
@@ -721,17 +737,17 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
         ["All tiles", "2048", "0.780", "0.297", "CI 0.770-0.789"],
     ], [1250, 500, 800, 900, 1550], font_size=7, compact=True)
     figure(doc, FIG / "six_annotated_part1.jpg",
-           "Fig. 6. Qualitative successes and a false alarm, locked test: before, after, "
+           "Fig. 7. Qualitative successes and a false alarm, locked test: before, after, "
            "ground truth, prediction at 0.5. Tile 72, a large building change recovered "
            "cleanly; tile 939, a smaller change still recovered; tile 95, an empty ground "
            "truth where the model predicts change anyway (FM2).", width=Inches(3.35))
     figure(doc, FIG / "six_annotated_part2.jpg",
-           "Fig. 7. Three failure cases from the same locked run. Tile 33, a true change "
+           "Fig. 8. Three failure cases from the same locked run. Tile 33, a true change "
            "missed entirely (FM1); tile 762, change predicted with no pixel overlap with "
            "the label; tile 720, over-segmentation, where predicted area far exceeds the "
            "labelled footprint (FM4).", width=Inches(3.35))
     body(doc,
-         "Figs. 6 and 7 show six documented tiles from this run, chosen before the strata "
+         "Figs. 7 and 8 show six documented tiles from this run, chosen before the strata "
          "were computed: two successes, and four failures spanning every category "
          "below. Four failure modes recur. FM1, small-structure misses. Tiles with 1-256 changed "
          "pixels reach pooled F1 0.088 and 49 of 61 score exactly zero. Cause is a method "
@@ -762,8 +778,12 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "FM4, boundary thickening. Boundary F1 is 0.356 against region F1 0.780, so "
          "roughly half the region quality is lost at edges. Cause is method-side: "
          "transposed-convolution upsampling from a 32x32 bottleneck cannot place a crisp "
-         "edge at 0.5 m resolution. Remedy proposed, untested: a boundary-aware loss term "
-         "or a tolerance band in the metric for a secondary reading.")
+         "edge at 0.5 m resolution. The remedy we proposed, a boundary-aware loss term, was "
+         "tried after the freeze and does help: swapping only the loss on the locked "
+         "configuration raises boundary F1 from 0.338 to 0.421 and region F1 from 0.778 to "
+         "0.792 on validation. That run was interrupted at epoch 23 of its 30-epoch budget "
+         "and never wrote a summary, so we treat it as indicative rather than as a "
+         "completed arm, and it did not reopen the test split.")
     body(doc,
          "Hypotheses. H1 is not supported: FC-Siam-diff scores 0.543 +/- 0.055 against "
          "FC-EF 0.718 +/- 0.014, and the ordering survives at base=32. Because FC-Siam-conc "
@@ -798,8 +818,8 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "GeForce RTX 4090 with 24,564 MiB of memory, driver 610.47.03, CUDA 12.1, PyTorch "
          "2.5.1+cu121, Python 3.10.22, consuming 431 minutes of wall clock, 7.2 GPU-hours, "
          "averaging 47.9 minutes per run over a range of 29.1 to 67.3 minutes; the spread "
-         "tracks how early the early-stopping rule fired, between 12 and 28 epochs. The ten "
-         "follow-up runs of Section VI-F ran later on an RTX 5080 Laptop GPU and add 432 "
+         "tracks how early the early-stopping rule fired, between 12 and 28 epochs. The eleven "
+         "follow-up runs of Section VI-F ran later on an RTX 5080 Laptop GPU and add 476 "
          "minutes. Wall-clock and latency are therefore not comparable across the two sets, "
          "and we never average them. Input is 256x256x6 at batch size 4. Artifact "
          "verification ran separately "

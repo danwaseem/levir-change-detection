@@ -19,12 +19,13 @@ this page to re-check a number before quoting it. All commands are read-only.
 | E11 width base=32 (EF / diff / conc) | 0.764 / 0.530 / 0.772 | the three `*_tile256_b32/summary.json` runs | read the JSON |
 | E12 optimizer config | val F1 0.866, boundary F1 0.500 | `full_unet_bce_aug_seed1511_tile256_lr0.0005_bs8_cosine/summary.json` | read the JSON |
 | Selection noise (locked → E12) | SD 0.077 → 0.035, max epoch drop 0.158 → 0.050 | `results/pending/fm3_selection_stability.json` | read the JSON |
+| Boundary-aware loss (indicative) | val F1 0.792, boundary F1 0.421 at epoch 20 | `full_unet_bce_boundary_aug_seed1511_tile256/metrics.csv` | read the CSV |
 | Abs-diff baseline val F1 | 0.129 (threshold 0.4) | `results/absdiff_baseline/summary.json` | `make verify` |
 | Changed-pixel share per split | 4.59% / 4.20% / 5.09% | `results/levir_audit/class_distribution.csv` | read the CSV |
 | Grey-valued masks | 32 (24 / 3 / 5) | `results/levir_audit/quality_issues.csv` | read the CSV |
 | Byte-identical label files | 10, all empty masks | `quality_issues.csv` + `image_mask_quality.csv` (0 changed px) | read the CSVs |
 | GPU hours, main matrix | 7.2 h over 9 runs | `total_minutes` in each matrix `summary.json` | sum the field |
-| GPU minutes, follow-up runs | 432 min over 10 runs | `total_minutes` in each follow-up `summary.json` | sum the field |
+| GPU minutes, follow-up runs | 476 min over 11 runs | `total_minutes` per follow-up `summary.json`, plus `elapsed_seconds` for the boundary run | sum the fields |
 | Constant-predictor BCE, H(p) per split | 0.186 / 0.174 / 0.201 nats | derived from `class_distribution.csv` | `make initloss` |
 | Uninformed BCE (p = 0.5) | ln 2 = 0.693 nats | closed form | `make initloss` |
 | Measured epoch-1 train BCE | 0.163 | `full_unet_bce_aug_seed1511_tile256/metrics.csv` | `make initloss` |
@@ -39,6 +40,12 @@ this page to re-check a number before quoting it. All commands are read-only.
   executed later on an RTX 5080 Laptop GPU. That field is the only reliable
   discriminator, because the follow-up seed runs reuse the plain run names. Do
   not average wall-clock or latency across the two sets.
+- **One run is incomplete and the tooling skips it.**
+  `full_unet_bce_boundary_aug_seed1511_tile256` has only `config.json` and
+  `metrics.csv` — it was interrupted at epoch 23 of 30 and never wrote a
+  `summary.json`, so `summarize_seeds.py` and `verify_reported_metrics.py`
+  do not see it. Its numbers are read from `metrics.csv` at the best epoch and
+  the report labels them indicative, not a completed arm.
 - **Do not quote a latency comparison between architectures.** Batch-1 latency
   for one identical FC-EF config measures 1.37 / 2.72 / 3.43 ms across its three
   seeds — a 2.5× spread for the same network, larger than any between-model
