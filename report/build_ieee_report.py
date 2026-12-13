@@ -679,7 +679,7 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
 
     subhead(doc, "F.  Follow-up runs after the freeze")
     body(doc,
-         "Ten further runs were added after the locked read, on a second GPU. They cannot "
+         "Eleven further runs were added after the locked read, on a second GPU. They cannot "
          "change the reported test number and we did not re-open the test split; they exist "
          "to probe how far the conclusions travel.", indent=False)
     body(doc,
@@ -692,6 +692,13 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "E12, training configuration. One run changes only the optimizer settings, "
          "learning rate 5e-4, batch 8, cosine schedule, and reaches validation F1 0.866, "
          "with boundary F1 0.500 against 0.338 for the locked model.")
+    body(doc,
+         "Boundary-aware loss. A one-factor loss swap on the locked configuration reaches "
+         "validation F1 0.792 and boundary F1 0.421 at its best epoch, against 0.778 and "
+         "0.338, which is the FM4 remedy of Section VII working as predicted. The run was "
+         "interrupted before its budget ended and wrote no summary, so it is indicative "
+         "only; we record it because it is the one follow-up that tests a remedy we had "
+         "proposed rather than a setting we had fixed.")
     body(doc,
          "That single number is the most important caveat in this report, so we state it "
          "plainly. The gain from tuning the optimizer, +0.096 over the same architecture's "
@@ -765,8 +772,12 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "FM4, boundary thickening. Boundary F1 is 0.356 against region F1 0.780, so "
          "roughly half the region quality is lost at edges. Cause is method-side: "
          "transposed-convolution upsampling from a 32x32 bottleneck cannot place a crisp "
-         "edge at 0.5 m resolution. Remedy proposed, untested: a boundary-aware loss term "
-         "or a tolerance band in the metric for a secondary reading.")
+         "edge at 0.5 m resolution. The remedy we proposed, a boundary-aware loss term, was "
+         "tried after the freeze and does help: swapping only the loss on the locked "
+         "configuration raises boundary F1 from 0.338 to 0.421 and region F1 from 0.778 to "
+         "0.792 on validation. That run was interrupted at epoch 23 of its 30-epoch budget "
+         "and never wrote a summary, so we treat it as indicative rather than as a "
+         "completed arm, and it did not reopen the test split.")
     body(doc,
          "Hypotheses. H1 is not supported: FC-Siam-diff scores 0.543 +/- 0.055 against "
          "FC-EF 0.718 +/- 0.014, and the ordering survives at base=32. Because FC-Siam-conc "
@@ -801,8 +812,8 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "GeForce RTX 4090 with 24,564 MiB of memory, driver 610.47.03, CUDA 12.1, PyTorch "
          "2.5.1+cu121, Python 3.10.22, consuming 431 minutes of wall clock, 7.2 GPU-hours, "
          "averaging 47.9 minutes per run over a range of 29.1 to 67.3 minutes; the spread "
-         "tracks how early the early-stopping rule fired, between 12 and 28 epochs. The ten "
-         "follow-up runs of Section VI-F ran later on an RTX 5080 Laptop GPU and add 432 "
+         "tracks how early the early-stopping rule fired, between 12 and 28 epochs. The eleven "
+         "follow-up runs of Section VI-F ran later on an RTX 5080 Laptop GPU and add 476 "
          "minutes. Wall-clock and latency are therefore not comparable across the two sets, "
          "and we never average them. Input is 256x256x6 at batch size 4. Artifact "
          "verification ran separately "

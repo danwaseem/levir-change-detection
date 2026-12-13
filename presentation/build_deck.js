@@ -697,7 +697,7 @@ function hdr(cells) {
     ["FM1", "Small-structure misses", "3 pools take 256² to 32²; a 16 px building is ~2 cells", THEME.colors.accent3],
     ["FM2", "False alarms on empty tiles", "Illumination and vegetation, the same confound as the reference", THEME.colors.accent3],
     ["FM3", "Unstable operating point", "|fA−fB| discards which date had the building", THEME.colors.accent3],
-    ["FM4", "Boundary thickening", "Upsampling from 32² cannot place a crisp 0.5 m edge", THEME.colors.accent3],
+    ["FM4", "Boundary thickening", "Upsampling from 32² cannot place a crisp 0.5 m edge — a boundary loss lifts it to 0.421", THEME.colors.accent3],
   ];
   fms.forEach(([tag, name, cause, col], i) => {
     const y = 3.85 + i * 0.62;
@@ -726,7 +726,9 @@ function hdr(cells) {
     "Explain the pooled-versus-mean gap before anyone asks: 59% of tiles score zero because " +
     "1,113 of them contain no change at all, so any false positive scores zero with no recovery. " +
     "Then the four failure modes, each with a cause, two data-side and two method-side. Each has " +
-    "a proposed remedy in the report. Hand back to Ritika."
+    "a proposed remedy in the report, and one of them we actually tested after the freeze: " +
+    "swapping in a boundary-aware loss raises boundary F1 from 0.338 to 0.421, so FM4's " +
+    "remedy works. Hand back to Ritika."
   );
   mainIdx++;
 }
