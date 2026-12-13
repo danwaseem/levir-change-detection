@@ -53,6 +53,11 @@ __pycache__/
 /report/*.synctex.gz
 /docs/progress-report-week-3-4/*.pdf
 
+# Built demo page: it embeds the locked checkpoint's predictions, so it is
+# rebuilt from demo/build_demo.py rather than tracked. A page built without a
+# checkpoint holds random-weight predictions and must never be published.
+/demo/site/
+
 # Internal team checklist image (not for the public repo)
 /docs/report_gaps_table.png
 
