@@ -23,6 +23,7 @@ class ExperimentConfig:
     BASE_CHANNELS: int = 16
     LEARNING_RATE: float = 1e-3
     WEIGHT_DECAY: float = 1e-4
+    USE_COSINE: bool = False
     FULL_EPOCHS: int = 30
     EARLY_STOP_PATIENCE: int = 8
     MIN_EPOCHS: int = 12
@@ -44,7 +45,7 @@ class ExperimentConfig:
             raise ValueError(
                 f"Unknown MODEL: {self.MODEL}. Expected one of {sorted(MODEL_ALIASES)}"
             )
-        if self.LOSS not in {"bce", "bce_dice"}:
+        if self.LOSS not in {"bce", "bce_dice", "bce_boundary"}:
             raise ValueError(f"Unknown LOSS: {self.LOSS}")
         if self.TILE_SIZE <= 0 or self.IMAGE_SIZE % self.TILE_SIZE != 0:
             raise ValueError("IMAGE_SIZE must be divisible by TILE_SIZE")
@@ -64,7 +65,19 @@ class ExperimentConfig:
     @property
     def run_name(self) -> str:
         aug = "aug" if self.AUGMENT else "noaug"
-        return f"{self.RUN_MODE}_{self.MODEL}_{self.LOSS}_{aug}_seed{self.SEED}_tile{self.TILE_SIZE}"
+        name = f"{self.RUN_MODE}_{self.MODEL}_{self.LOSS}_{aug}_seed{self.SEED}_tile{self.TILE_SIZE}"
+        extras: list[str] = []
+        if self.BASE_CHANNELS != 16:
+            extras.append(f"b{self.BASE_CHANNELS}")
+        if abs(self.LEARNING_RATE - 1e-3) > 1e-12:
+            extras.append(f"lr{self.LEARNING_RATE:g}")
+        if self.BATCH_SIZE != 4:
+            extras.append(f"bs{self.BATCH_SIZE}")
+        if self.USE_COSINE:
+            extras.append("cosine")
+        if extras:
+            name += "_" + "_".join(extras)
+        return name
 
     @property
     def run_dir(self) -> Path:

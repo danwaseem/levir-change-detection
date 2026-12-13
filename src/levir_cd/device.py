@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import platform
 import random
 
 import numpy as np
@@ -31,8 +32,13 @@ def sync_device(device: torch.device) -> None:
 
 
 def describe_runtime(device: torch.device) -> str:
+    uname = getattr(os, "uname", None)
+    machine = uname().machine if uname is not None else platform.machine()
+    gpu = ""
+    if device.type == "cuda" and torch.cuda.is_available():
+        gpu = f" | gpu={torch.cuda.get_device_name(device)}"
     return (
         f"torch={torch.__version__} | device={device} | "
-        f"machine={os.uname().machine} | mps={torch.backends.mps.is_available()} | "
-        f"cuda={torch.cuda.is_available()}"
+        f"machine={machine} | mps={torch.backends.mps.is_available()} | "
+        f"cuda={torch.cuda.is_available()}{gpu}"
     )

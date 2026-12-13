@@ -277,3 +277,49 @@ def test_smoke_train_siamese_variants(tmp_path):
         assert summary["model"] == model_name
         assert summary["test_set_touched"] is False
         assert "FC-Siam" in summary["paper_name"]
+
+
+def test_boundary_loss_is_finite_and_weights_edges():
+    import pytest
+    import torch
+
+    from levir_cd.losses import boundary_weighted_bce, segmentation_loss
+
+    target = torch.zeros(1, 1, 32, 32)
+    target[..., 10:20, 10:20] = 1.0
+    logits = torch.zeros_like(target)
+    loss = segmentation_loss(logits, target, kind="bce_boundary")
+    assert torch.isfinite(loss)
+    # Constant logits give the same per-pixel BCE everywhere, so weighting changes nothing.
+    assert loss.item() == pytest.approx(0.6931, abs=1e-3)
+    # An error only on the boundary band costs more than plain BCE would charge.
+    wrong_edge = torch.where(target > 0, torch.tensor(4.0), torch.tensor(-4.0))
+    wrong_edge[..., 10, 10:20] = -4.0
+    plain = torch.nn.functional.binary_cross_entropy_with_logits(wrong_edge, target)
+    assert boundary_weighted_bce(wrong_edge, target) > plain
+
+
+def test_run_name_marks_variants_and_keeps_original_names():
+    from levir_cd.config import ExperimentConfig
+
+    base = ExperimentConfig(PROJECT_ROOT="/tmp/levir", RUN_MODE="full", MODEL="unet", LOSS="bce", SEED=1511)
+    assert base.run_name == "full_unet_bce_aug_seed1511_tile256"
+    wide = ExperimentConfig(PROJECT_ROOT="/tmp/levir", RUN_MODE="full", MODEL="unet", BASE_CHANNELS=32)
+    assert wide.run_name.endswith("_b32")
+    tuned = ExperimentConfig(
+        PROJECT_ROOT="/tmp/levir", RUN_MODE="full", MODEL="unet", LOSS="bce", SEED=1511,
+        LEARNING_RATE=5e-4, BATCH_SIZE=8, USE_COSINE=True,
+    )
+    assert tuned.run_name == "full_unet_bce_aug_seed1511_tile256_lr0.0005_bs8_cosine"
+
+
+def test_comparison_table_shows_run_folder_and_checkpoint_size():
+    row = {
+        "_path": "/x/results/experiments/full_unet_bce_dice_aug_seed1511_tile256_b32/summary.json",
+        "model": "unet", "loss": "bce_dice", "augment": True, "seed": 1511, "run_mode": "full",
+        "best_val_f1": 0.7643, "checkpoint_bytes": 23234501, "synthetic": False,
+    }
+    text = comparison_markdown([row])
+    assert "Ckpt (MB)" in text
+    assert "| full_unet_bce_dice_aug_seed1511_tile256_b32 |" in text
+    assert "| 23.2 |" in text
