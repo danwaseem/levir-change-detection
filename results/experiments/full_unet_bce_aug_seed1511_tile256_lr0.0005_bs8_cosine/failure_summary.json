@@ -1,0 +1,12 @@
+{
+  "n": 1024,
+  "small_change_max_pixels": 256,
+  "n_small_change_tiles": 22,
+  "n_large_change_tiles": 414,
+  "n_empty_tiles": 588,
+  "small_change_mean_recall": 0.17580020675128735,
+  "large_change_mean_recall": 0.7532308027921718,
+  "n_missed_small": 19,
+  "n_false_alarm_empty": 75,
+  "n_low_precision_change": 48
+}

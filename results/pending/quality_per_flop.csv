@@ -1,0 +1,15 @@
+run,model,base,params,gflops_256,best_val_f1,f1_per_gflop,batch1_seconds
+full_siamese_conc_bce_dice_aug_seed123_tile256,siamese_conc,16,563889,7.33,0.7762,0.1059,0.00709
+full_siamese_conc_bce_dice_aug_seed1511_tile256,siamese_conc,16,563889,7.33,0.773,0.1055,0.00284
+full_siamese_conc_bce_dice_aug_seed1511_tile256_b32,siamese_conc,32,2251617,29.087,0.7724,0.0266,0.01971
+full_siamese_conc_bce_dice_aug_seed42_tile256,siamese_conc,16,563889,7.33,0.7404,0.101,0.00701
+full_siamese_diff_bce_dice_aug_seed1511_tile256,siamese_diff,16,482737,6.356,0.5033,0.0792,0.00213
+full_siamese_diff_bce_dice_aug_seed1511_tile256_b32,siamese_diff,32,1927009,25.195,0.5298,0.021,0.01727
+full_unet_bce_aug_seed123_tile256,unet,16,483169,4.696,0.787,0.1676,0.00343
+full_unet_bce_aug_seed1511_tile256,unet,16,483169,4.696,0.7777,0.1656,0.00137
+full_unet_bce_aug_seed1511_tile256_lr0.0005_bs8_cosine,unet,16,483169,4.696,0.8656,0.1844,0.00298
+full_unet_bce_aug_seed42_tile256,unet,16,483169,4.696,0.7454,0.1587,0.00272
+full_unet_bce_dice_aug_seed1511_tile256,unet,16,483169,4.696,0.7024,0.1496,0.00151
+full_unet_bce_dice_aug_seed1511_tile256_b32,unet,32,1927873,18.551,0.7643,0.0412,0.00982
+full_unet_bce_dice_noaug_seed123_tile256,unet,16,483169,4.696,0.7368,0.1569,0.00245
+full_unet_bce_dice_noaug_seed42_tile256,unet,16,483169,4.696,0.7997,0.1703,0.00301

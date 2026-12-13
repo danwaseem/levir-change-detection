@@ -1,0 +1,100 @@
+{
+  "run_mode": "full",
+  "model": "siamese_conc",
+  "paper_name": "FC-Siam-conc",
+  "loss": "bce_dice",
+  "augment": true,
+  "seed": 42,
+  "completed_epochs": 16,
+  "best_epoch": 8,
+  "best_val_f1": 0.7404391170159514,
+  "val_precision": 0.8295251604604345,
+  "val_recall": 0.6686320335990751,
+  "val_iou": 0.5878549635979198,
+  "val_boundary_f1": 0.3457147104690977,
+  "val_accuracy": 0.9803274273872375,
+  "total_minutes": 31.0682,
+  "mean_epoch_seconds": 112.795,
+  "batch_one_inference_seconds": 0.00701,
+  "train_original_pairs": 445,
+  "val_original_pairs": 64,
+  "train_tiles": 7120,
+  "val_tiles": 1024,
+  "parameters": 563889,
+  "threshold": 0.5,
+  "selected_using": "validation F1 only",
+  "analysis_checkpoint": "best_model.pt@epoch8",
+  "test_set_touched": false,
+  "synthetic": false,
+  "checkpoint_bytes": 6861701,
+  "per_image_val_summary": {
+    "n": 1024,
+    "mean_f1": 0.25275076823531384,
+    "std_f1": 0.3619783359237452,
+    "mean_iou": 0.2082140369360042,
+    "fraction_zero_f1": 0.646484375,
+    "fraction_with_change": 0.42578125,
+    "worst_f1_sample_index": 1,
+    "best_f1_sample_index": 848
+  },
+  "failure_summary": {
+    "n": 1024,
+    "small_change_max_pixels": 256,
+    "n_small_change_tiles": 22,
+    "n_large_change_tiles": 414,
+    "n_empty_tiles": 588,
+    "small_change_mean_recall": 0.0,
+    "large_change_mean_recall": 0.5877199949738774,
+    "n_missed_small": 22,
+    "n_false_alarm_empty": 52,
+    "n_low_precision_change": 98
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "official": 0.0,
+      "f1": 0.7466852291228699,
+      "iou": 0.5957683149304174,
+      "precision": 0.7850700412066988,
+      "recall": 0.7118789831081417
+    },
+    {
+      "threshold": 0.4,
+      "official": 0.0,
+      "f1": 0.7449406668409366,
+      "iou": 0.5935501590716623,
+      "precision": 0.8085413655359742,
+      "recall": 0.6906160919344324
+    },
+    {
+      "threshold": 0.5,
+      "official": 1.0,
+      "f1": 0.7404391170159514,
+      "iou": 0.5878549635979198,
+      "precision": 0.8295251604604345,
+      "recall": 0.6686320335990751
+    },
+    {
+      "threshold": 0.6,
+      "official": 0.0,
+      "f1": 0.7328004751481555,
+      "iou": 0.578283420074539,
+      "precision": 0.8499962741948863,
+      "recall": 0.6440061812299114
+    },
+    {
+      "threshold": 0.7,
+      "official": 0.0,
+      "f1": 0.7196158572326099,
+      "iou": 0.5620312164107641,
+      "precision": 0.8717259196877515,
+      "recall": 0.6127034074882078
+    }
+  ],
+  "official_threshold": 0.5,
+  "run_dir": "C:\\Users\\ADS-Research-001\\Desktop\\Rajesh\\levir-run\\results\\experiments\\full_siamese_conc_bce_dice_aug_seed42_tile256",
+  "torch_version": "2.11.0+cu128",
+  "device": "cuda",
+  "cuda_available": true,
+  "cuda_device_name": "NVIDIA GeForce RTX 5080 Laptop GPU"
+}

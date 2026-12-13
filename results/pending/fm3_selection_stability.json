@@ -1,0 +1,251 @@
+{
+  "id": "FM3",
+  "question": "Is best-epoch selection noisy, and does a tuned threshold beat 0.5 on validation?",
+  "warmup_epochs_skipped": 5,
+  "runs": {
+    "full_siamese_conc_bce_dice_aug_seed123_tile256": {
+      "epochs": 16,
+      "best_epoch": 8,
+      "best_f1": 0.7762463001797116,
+      "settled_range": 0.2065640061891173,
+      "settled_sd": 0.05749023559493481,
+      "max_epoch_drop": 0.35353068063255494,
+      "threshold": {
+        "best_threshold": 0.4,
+        "f1_at_best": 0.7777506810585268,
+        "f1_at_0.5": 0.7762463001797116,
+        "gain_over_0.5": 0.0015043808788152147
+      }
+    },
+    "full_siamese_conc_bce_dice_aug_seed1511_tile256": {
+      "epochs": 20,
+      "best_epoch": 12,
+      "best_f1": 0.773022582021226,
+      "settled_range": 0.773022582021226,
+      "settled_sd": 0.2714520675372983,
+      "max_epoch_drop": 0.6094593639074877,
+      "threshold": null
+    },
+    "full_siamese_conc_bce_dice_aug_seed1511_tile256_b32": {
+      "epochs": 20,
+      "best_epoch": 12,
+      "best_f1": 0.7724400807260747,
+      "settled_range": 0.691324846656179,
+      "settled_sd": 0.1736265597386454,
+      "max_epoch_drop": 0.6047018479378752,
+      "threshold": {
+        "best_threshold": 0.5,
+        "f1_at_best": 0.7724400807260747,
+        "f1_at_0.5": 0.7724400807260747,
+        "gain_over_0.5": 0.0
+      }
+    },
+    "full_siamese_conc_bce_dice_aug_seed42_tile256": {
+      "epochs": 16,
+      "best_epoch": 8,
+      "best_f1": 0.7404391170159514,
+      "settled_range": 0.21192535059411666,
+      "settled_sd": 0.06065445446650221,
+      "max_epoch_drop": 0.1470243947589719,
+      "threshold": {
+        "best_threshold": 0.3,
+        "f1_at_best": 0.7466852291228699,
+        "f1_at_0.5": 0.7404391170159514,
+        "gain_over_0.5": 0.0062461121069185
+      }
+    },
+    "full_siamese_diff_bce_dice_aug_seed123_tile256": {
+      "epochs": 16,
+      "best_epoch": 8,
+      "best_f1": 0.5208457669025492,
+      "settled_range": 0.5158640313772428,
+      "settled_sd": 0.15627520331100492,
+      "max_epoch_drop": 0.5158640313772428,
+      "threshold": null
+    },
+    "full_siamese_diff_bce_dice_aug_seed1511_tile256": {
+      "epochs": 19,
+      "best_epoch": 11,
+      "best_f1": 0.503303378637892,
+      "settled_range": 0.5032743217054394,
+      "settled_sd": 0.15537141583997713,
+      "max_epoch_drop": 0.3967274733666275,
+      "threshold": null
+    },
+    "full_siamese_diff_bce_dice_aug_seed1511_tile256_b32": {
+      "epochs": 17,
+      "best_epoch": 9,
+      "best_f1": 0.5298207563330777,
+      "settled_range": 0.5298207563330777,
+      "settled_sd": 0.19459950165543452,
+      "max_epoch_drop": 0.421380526028923,
+      "threshold": {
+        "best_threshold": 0.3,
+        "f1_at_best": 0.5647966134498108,
+        "f1_at_0.5": 0.5298207563330777,
+        "gain_over_0.5": 0.03497585711673312
+      }
+    },
+    "full_siamese_diff_bce_dice_aug_seed42_tile256": {
+      "epochs": 12,
+      "best_epoch": 1,
+      "best_f1": 0.6062539025652491,
+      "settled_range": 0.49084505602474415,
+      "settled_sd": 0.17377771315948187,
+      "max_epoch_drop": 0.3537904120846225,
+      "threshold": null
+    },
+    "full_unet_bce_aug_seed123_tile256": {
+      "epochs": 30,
+      "best_epoch": 23,
+      "best_f1": 0.786953139948395,
+      "settled_range": 0.470087442973331,
+      "settled_sd": 0.11738363643986478,
+      "max_epoch_drop": 0.3305093298717226,
+      "threshold": {
+        "best_threshold": 0.4,
+        "f1_at_best": 0.7916962305185656,
+        "f1_at_0.5": 0.786953139948395,
+        "gain_over_0.5": 0.004743090570170638
+      }
+    },
+    "full_unet_bce_aug_seed1511_tile256": {
+      "epochs": 21,
+      "best_epoch": 13,
+      "best_f1": 0.7777197255482382,
+      "settled_range": 0.25498702226810244,
+      "settled_sd": 0.07674724243091381,
+      "max_epoch_drop": 0.15807992017096772,
+      "threshold": null
+    },
+    "full_unet_bce_aug_seed1511_tile256_lr0.0005_bs8_cosine": {
+      "epochs": 30,
+      "best_epoch": 27,
+      "best_f1": 0.8656405764374271,
+      "settled_range": 0.13584921238458803,
+      "settled_sd": 0.035192100678694306,
+      "max_epoch_drop": 0.05044296405030624,
+      "threshold": {
+        "best_threshold": 0.4,
+        "f1_at_best": 0.8660688298417029,
+        "f1_at_0.5": 0.8656405764374271,
+        "gain_over_0.5": 0.0004282534042757691
+      }
+    },
+    "full_unet_bce_aug_seed42_tile256": {
+      "epochs": 19,
+      "best_epoch": 11,
+      "best_f1": 0.7453903038114326,
+      "settled_range": 0.46131131249015683,
+      "settled_sd": 0.10788033662497766,
+      "max_epoch_drop": 0.30109094420912036,
+      "threshold": {
+        "best_threshold": 0.4,
+        "f1_at_best": 0.7553873200801443,
+        "f1_at_0.5": 0.7453903038114326,
+        "gain_over_0.5": 0.009997016268711745
+      }
+    },
+    "full_unet_bce_dice_aug_seed123_tile256": {
+      "epochs": 24,
+      "best_epoch": 16,
+      "best_f1": 0.7261422833993508,
+      "settled_range": 0.17822622335062477,
+      "settled_sd": 0.05282629599369681,
+      "max_epoch_drop": 0.13249599456727834,
+      "threshold": null
+    },
+    "full_unet_bce_dice_aug_seed1511_tile256": {
+      "epochs": 26,
+      "best_epoch": 18,
+      "best_f1": 0.7023596070907647,
+      "settled_range": 0.38716083542279073,
+      "settled_sd": 0.1000355989222004,
+      "max_epoch_drop": 0.34296621707537595,
+      "threshold": null
+    },
+    "full_unet_bce_dice_aug_seed1511_tile256_b32": {
+      "epochs": 29,
+      "best_epoch": 21,
+      "best_f1": 0.7642521972121411,
+      "settled_range": 0.24487481474708395,
+      "settled_sd": 0.06931684580831358,
+      "max_epoch_drop": 0.2763495935264131,
+      "threshold": {
+        "best_threshold": 0.3,
+        "f1_at_best": 0.768663361772549,
+        "f1_at_0.5": 0.7642521972121411,
+        "gain_over_0.5": 0.00441116456040791
+      }
+    },
+    "full_unet_bce_dice_aug_seed42_tile256": {
+      "epochs": 28,
+      "best_epoch": 20,
+      "best_f1": 0.7269952567112957,
+      "settled_range": 0.2058602364134524,
+      "settled_sd": 0.053430423294448505,
+      "max_epoch_drop": 0.2058602364134524,
+      "threshold": null
+    },
+    "full_unet_bce_dice_noaug_seed123_tile256": {
+      "epochs": 14,
+      "best_epoch": 6,
+      "best_f1": 0.736792946759239,
+      "settled_range": 0.10789770900255247,
+      "settled_sd": 0.038340232707941645,
+      "max_epoch_drop": 0.22944765857551763,
+      "threshold": {
+        "best_threshold": 0.5,
+        "f1_at_best": 0.736792946759239,
+        "f1_at_0.5": 0.736792946759239,
+        "gain_over_0.5": 0.0
+      }
+    },
+    "full_unet_bce_dice_noaug_seed1511_tile256": {
+      "epochs": 12,
+      "best_epoch": 3,
+      "best_f1": 0.7454829929992577,
+      "settled_range": 0.12517836364250334,
+      "settled_sd": 0.044161393936632716,
+      "max_epoch_drop": 0.054904361817232905,
+      "threshold": null
+    },
+    "full_unet_bce_dice_noaug_seed42_tile256": {
+      "epochs": 30,
+      "best_epoch": 24,
+      "best_f1": 0.7996917920185997,
+      "settled_range": 0.20493345497157878,
+      "settled_sd": 0.05115330654013178,
+      "max_epoch_drop": 0.24940081026780359,
+      "threshold": {
+        "best_threshold": 0.7,
+        "f1_at_best": 0.8055573573796491,
+        "f1_at_0.5": 0.7996917920185997,
+        "gain_over_0.5": 0.005865565361049319
+      }
+    }
+  },
+  "lr_batch_cosine_comparison": {
+    "baseline": "full_unet_bce_aug_seed1511_tile256",
+    "stabilized": "full_unet_bce_aug_seed1511_tile256_lr0.0005_bs8_cosine",
+    "settled_sd": [
+      0.07674724243091381,
+      0.035192100678694306
+    ],
+    "settled_range": [
+      0.25498702226810244,
+      0.13584921238458803
+    ],
+    "max_epoch_drop": [
+      0.15807992017096772,
+      0.05044296405030624
+    ],
+    "best_f1": [
+      0.7777197255482382,
+      0.8656405764374271
+    ]
+  },
+  "threshold_runs_checked": 10,
+  "max_threshold_gain_over_0.5": 0.03497585711673312,
+  "note": "Validation only. The threshold sweep covers runs analysed on best_model.pt; legacy runs and the locked model's sweep need the dataset and are not included."
+}
