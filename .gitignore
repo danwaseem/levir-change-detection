@@ -46,8 +46,8 @@ __pycache__/
 # Course writeups kept on disk only
 /report/DATA255_BuildSafeVision_IEEE.pdf
 /report/DATA255_BuildSafeVision_IEEE.docx
-# LaTeX build of the IEEE report: source is report_ieee.tex, output is not tracked.
-/report/report_ieee.pdf
+# LaTeX build of the IEEE report. The PDF is the submittable, so it is tracked;
+# rebuild it with: cd report && pdflatex report_ieee.tex (twice, for the refs).
 /report/*.aux
 /report/*.out
 /report/*.synctex.gz

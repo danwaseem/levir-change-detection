@@ -185,9 +185,9 @@ Model size & 483k / 483k / 564k (varies by design) \\
 \end{tabular}
 \end{table}
 
-\textbf{Timing protocol.} Batch-1 latency is measured after training on the GPU with 3 warm-up forward passes, then 10 timed forward passes, with explicit device synchronization around the timed region. Data loading, host-to-device transfer, and preprocessing are outside that number, so it is a pure forward-pass cost and should not be read as end-to-end throughput. Training wall-clock is measured per epoch and summed per run.
+\textbf{Timing protocol.} Batch-1 latency is measured after training with 3 warm-up and 10 timed forward passes and explicit device synchronization, excluding data loading and transfer; training wall-clock is summed per epoch. Section~\ref{sec:claims} explains why we no longer draw a cost comparison from those numbers.
 
-\textbf{Verification.} A second team member re-derived the locked-test and absolute-difference numbers from the on-disk summaries without retraining, and \cdp{scripts/verify_reported_metrics.py} re-checks every headline number against \cd{metrics.csv} in continuous integration. Unit and smoke tests exercise the model, loss, and metric paths without needing LEVIR on the machine.
+\textbf{Verification.} A second team member re-derived the locked-test and absolute-difference numbers from the on-disk summaries without retraining, and \cdp{scripts/verify_reported_metrics.py} re-checks every headline number against \cd{metrics.csv} in continuous integration.
 
 \section{Results}
 
@@ -260,12 +260,12 @@ There is a third source we initially missed, and it is the one that most limits 
 
 We make no statistical significance claim. Three seeds cannot support a hypothesis test, and we do not run one; the 0.718 against 0.543 gap is reported as a large and consistent difference under matched budgets, not as a $p$-value.
 
-\textbf{Artifact discipline.} Every table metric is the best-validation-F1 record from that run's \cd{summary.json}, cross-checked against \cd{metrics.csv}. We do not quote the legacy validation \cd{threshold\_sweep} blocks in the stored summaries: they were computed from last-epoch weights after early stopping, and are labeled as such in the artifacts. Separately, we do not quote an optimal threshold from those sweeps at all, because the sweep grid runs 0.3--0.7 and the F1 argmax lands on the grid \emph{floor} of 0.3 in 8 of 9 runs, which cannot distinguish a true optimum at 0.3 from an optimum below the grid. The reported numbers use the pre-registered 0.5 and are unaffected.
+\textbf{Artifact discipline.} Every table metric is the best-validation-F1 record from that run's \cd{summary.json}, cross-checked against \cd{metrics.csv}. We quote no threshold from the stored \cd{threshold\_sweep} blocks: they come from last-epoch weights, and their F1 argmax lands on the grid \emph{floor} of 0.3 in 8 of 9 runs, so they cannot distinguish a true optimum at 0.3 from one below the grid. The reported numbers use the pre-registered 0.5 and are unaffected.
 
 \subsection{One-factor ablations}
 \label{sec:ablation}
 
-Table~\ref{tab:ablation} holds the architecture fixed at FC-EF and changes one factor at a time, now on three seeds per cell. Both results contradict our expectations. Dropping Dice raises mean validation F1 from 0.718 to 0.770, and dropping augmentation raises it from 0.718 to 0.761. Fig.~\ref{fig:traj} shows the per-epoch traces behind those endpoints.
+Table~\ref{tab:ablation} holds the architecture fixed at FC-EF and changes one factor at a time, now on three seeds per cell. Both results contradict our expectations. Dropping Dice raises mean validation F1 from 0.718 to 0.770, and dropping augmentation raises it from 0.718 to 0.761. Fig.~\ref{fig:ablation} plots the three cells with their seed spread.
 
 How far these support a conclusion is a question we want to answer carefully, because two of the three spreads overlap. The BCE gap of 0.052 is about 2.4 pooled SDs and is the firmer of the two. The augmentation gap of 0.043 comes with an SD of 0.034 on the no-augmentation arm, so the intervals overlap and we treat that result as suggestive only. Both gaps are also at or below the 0.077 within-run selection noise reported above, which is the stronger caveat: the differences we are measuring are not large relative to the noise in the procedure that picked each checkpoint. We therefore state H2 as not supported --- BCE did not lose --- rather than claiming BCE is better. A plausible reading of the Dice result is that at 4.6\% positive rate the per-sample Dice term is dominated by the many near-empty tiles, where its gradient is noisy; we did not test that explanation, and label it a conjecture.
 
@@ -286,9 +286,9 @@ BCE+Dice, aug off & 0.761 & 0.034 & 0.615 & 0.774 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{val_f1_trajectories.jpg}
-\caption{Validation F1 per epoch at seed 1511. FC-EF+BCE rises fastest and peaks highest among matched runs.}
-\label{fig:traj}
+\includegraphics[width=0.92\columnwidth]{ablation_f1_bar.jpg}
+\caption{FC-EF one-factor ablations, three seeds each. Error bars are the sample SD; the no-augmentation interval overlaps the reference, which is why we call that result suggestive only.}
+\label{fig:ablation}
 \end{figure}
 
 \subsection{Locked test}
@@ -342,9 +342,17 @@ Eleven further runs were added after the locked read, on a second GPU. They cann
 
 \emph{E12, training configuration.} One run changes only the optimizer settings --- learning rate 5e-4, batch 8, cosine schedule --- and reaches validation F1 \textbf{0.866}, with boundary F1 0.500 against 0.338 for the locked model.
 
-\emph{Boundary-aware loss.} A one-factor loss swap on the locked configuration reaches validation F1 0.792 and boundary F1 0.421 at its best epoch, against 0.778 and 0.338, which is the FM4 remedy of Section~\ref{sec:errors} working as predicted. The run was interrupted before its budget ended and wrote no summary, so it is indicative only; we record it because it is the one follow-up that tests a remedy we had proposed rather than a setting we had fixed.
+\emph{Boundary-aware loss.} A one-factor loss swap on the locked configuration reaches validation F1 0.792 and boundary F1 0.421 at its best epoch, against 0.778 and 0.338, which is the FM4 remedy of Section~\ref{sec:errors} working as predicted.
 
-That single number is the most important caveat in this report, so we state it plainly. The gain from tuning the optimizer, $+0.096$ over the same architecture's three-seed mean, is larger than any architecture difference we measured, and far larger than the 0.052 and 0.043 ablation gaps the study was designed to resolve. Two consequences follow. First, our architecture comparison was run in an undertrained regime, where training configuration dominates; H1 and H2 are answered for that regime and not in general, and it remains possible that late fusion would respond differently to a stronger schedule. Second, the pre-registered protocol worked exactly as intended but cost us the better model: 0.866 arrived after the freeze, so the number we report on test is 0.780 from the model we committed to. We think honouring the freeze is the right call and we note the cost rather than quietly re-locking.
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{followup_f1_bar.jpg}
+\caption{Post-freeze runs against the locked model. Boundary F1 moves proportionally further than region F1 in every case, so the edge weakness of FM4 is the most tractable of our failure modes.}
+\label{fig:followup}
+\end{figure}
+ The run was interrupted before its budget ended and wrote no summary, so it is indicative only; we record it because it is the one follow-up that tests a proposed remedy rather than a fixed setting.
+
+Fig.~\ref{fig:followup} puts all three against the locked model. The E12 number is the most important caveat in this report, so we state it plainly. The gain from tuning the optimizer, $+0.096$ over the same architecture's three-seed mean, is larger than any architecture difference we measured, and far larger than the 0.052 and 0.043 ablation gaps the study was designed to resolve. Two consequences follow. First, our architecture comparison was run in an undertrained regime, where training configuration dominates; H1 and H2 are answered for that regime and not in general, and it remains possible that late fusion would respond differently to a stronger schedule. Second, the pre-registered protocol worked exactly as intended but cost us the better model: 0.866 arrived after the freeze, so the number we report on test is 0.780 from the model we committed to. We think honouring the freeze is the right call and we note the cost rather than quietly re-locking.
 
 \section{Error Analysis}
 \label{sec:errors}
@@ -394,6 +402,7 @@ Figs.~\ref{fig:gallery1} and \ref{fig:gallery2} show six documented tiles from t
 \textbf{Hypotheses.} H1 is not supported: FC-Siam-diff scores $0.543 \pm 0.055$ against FC-EF $0.718 \pm 0.014$, and the ordering survives at base=32. Because FC-Siam-conc reaches $0.763 \pm 0.020$, the finding is specific to difference fusion rather than a verdict on Siamese designs in general. H2 is not supported: BCE alone scores $0.770 \pm 0.022$ against BCE+Dice $0.718 \pm 0.014$, though Section~\ref{sec:reliability} explains why we read this as `Dice did not help' rather than `BCE is better'.
 
 \subsection{Independent correctness checks}
+\label{sec:checks}
 
 Two checks test the pipeline rather than the model. First, \emph{trivial-predictor anchors}: a constant all-change predictor scores validation F1 0.081 and a constant all-no-change predictor scores 0, confirming the metric rewards neither degenerate output. Second, an \emph{independent first-epoch loss verification} (\cd{make initloss}). From the measured class balance alone, a constant base-rate predictor must score cross-entropy $H(0.0459) = 0.186$ nats and an uninformed one $\ln 2 = 0.693$. The measured first-epoch training BCE is 0.163: below $\ln 2$, which rules out labels left at 0/255 scale, and below $H(p)$, meaning the network beat the class prior inside one epoch. Epoch-1 validation F1 of 0.524 corroborates that independently, since a constant base-rate predictor thresholds to all-no-change and scores F1 0. The BCE+Dice and BCE runs at seed 1511 differ only in the loss, and their first-epoch difference of 0.880 falls where a Dice term should sit when predicted and true masks barely overlap. Two scoring defects found in internal review were fixed before the locked read: post-training analyses were running on last-epoch rather than best-epoch weights, and the reference baseline's accuracy omitted true negatives.
 
@@ -458,10 +467,11 @@ Rajesh & Metrics module, latency protocol, figures, environment capture, report 
 
 \section*{Assistance Disclosure}
 
-Anthropic Claude (Claude Code) was used as a coding and writing assistant in three specific ways. First, \emph{code review}: it reviewed the training and scoring code and identified two defects the team then fixed, namely post-training analyses running on last-epoch instead of best-epoch weights, and the absolute-difference baseline omitting true negatives from its accuracy. Second, it wrote the first-epoch loss verification script described in Section~VII-A, which the team reviewed and ran. Third, it assisted with wording and structure of this report. All experiments, all training runs, the dataset audit, the figures, and the freeze protocol were designed and executed by the team. Every number in this report was produced by an executed run and re-checked against the artifact files under \cd{results/} by a team member; no value was supplied by a language model.
+Anthropic Claude (Claude Code) was used as a coding and writing assistant in three specific ways. First, \emph{code review}: it reviewed the training and scoring code and identified two defects the team then fixed, namely post-training analyses running on last-epoch instead of best-epoch weights, and the absolute-difference baseline omitting true negatives from its accuracy. Second, it wrote the first-epoch loss verification script of Section~\ref{sec:checks}, which the team reviewed and ran. Third, it assisted with wording and structure. All experiments, training runs, the dataset audit, the figures, and the freeze protocol were designed and executed by the team, and every number was re-checked against the artifacts under \cd{results/} by a team member.
 
 \balance
 \begin{thebibliography}{9}
+\setlength{\itemsep}{0pt plus 0.2pt}
 \bibitem{chen2020} H. Chen and Z. Shi, ``A spatial-temporal attention-based method and a new dataset for remote sensing image change detection,'' \emph{Remote Sensing}, vol.~12, no.~10, art.~1662, 2020, doi: 10.3390/rs12101662. Dataset: \url{https://justchenhao.github.io/LEVIR/}.
 \bibitem{unet} O. Ronneberger, P. Fischer, and T. Brox, ``U-Net: Convolutional networks for biomedical image segmentation,'' in \emph{Proc. MICCAI}, 2015, pp.~234--241, doi: 10.1007/978-3-319-24574-4\_28.
 \bibitem{daudt} R. C. Daudt, B. Le Saux, and A. Boulch, ``Fully convolutional Siamese networks for change detection,'' in \emph{Proc. IEEE ICIP}, 2018, pp.~4063--4067, doi: 10.1109/ICIP.2018.8451652.

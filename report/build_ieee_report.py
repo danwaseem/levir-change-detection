@@ -625,8 +625,8 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "Table VI holds the architecture fixed at FC-EF and changes one factor at a time, "
          "now on three seeds per cell. Both results contradict our expectations. Dropping "
          "Dice raises mean validation F1 from 0.718 to 0.770, and dropping augmentation "
-         "raises it from 0.718 to 0.761. Fig. 4 shows the per-epoch traces behind those "
-         "endpoints.", indent=False)
+         "raises it from 0.718 to 0.761. Fig. 4 plots the three cells with their seed "
+         "spread.", indent=False)
     body(doc,
          "How far these support a conclusion is a question we want to answer carefully, "
          "because two of the three spreads overlap. The BCE gap of 0.052 is about 2.4 "
@@ -646,9 +646,10 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
         ["BCE only, aug on", "0.770", "0.022", "0.626", "0.748"],
         ["BCE+Dice, aug off", "0.761", "0.034", "0.615", "0.774"],
     ], [1950, 800, 750, 750, 750], font_size=7, compact=True)
-    figure(doc, FIG / "val_f1_trajectories.jpg",
-           "Fig. 4. Validation F1 per epoch at seed 1511. FC-EF+BCE rises fastest and peaks "
-           "highest among matched runs.")
+    figure(doc, FIG / "ablation_f1_bar.jpg",
+           "Fig. 4. FC-EF one-factor ablations, three seeds each. Error bars are the sample "
+           "SD; the no-augmentation interval overlaps the reference, which is why we call "
+           "that result suggestive only.")
 
     subhead(doc, "E.  Locked test")
     body(doc,
@@ -697,10 +698,15 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "validation F1 0.792 and boundary F1 0.421 at its best epoch, against 0.778 and "
          "0.338, which is the FM4 remedy of Section VII working as predicted. The run was "
          "interrupted before its budget ended and wrote no summary, so it is indicative "
-         "only; we record it because it is the one follow-up that tests a remedy we had "
-         "proposed rather than a setting we had fixed.")
+         "only; we record it because it is the one follow-up that tests a proposed remedy "
+         "rather than a fixed setting.")
+    figure(doc, FIG / "followup_f1_bar.jpg",
+           "Fig. 6. Post-freeze runs against the locked model. Boundary F1 moves "
+           "proportionally further than region F1 in every case, so the edge weakness of FM4 "
+           "is the most tractable of our failure modes.")
     body(doc,
-         "That single number is the most important caveat in this report, so we state it "
+         "Fig. 6 puts all three against the locked model. The E12 number is the most important "
+         "caveat in this report, so we state it "
          "plainly. The gain from tuning the optimizer, +0.096 over the same architecture's "
          "three-seed mean, is larger than any architecture difference we measured, and far "
          "larger than the 0.052 and 0.043 ablation gaps the study was designed to resolve. "
@@ -731,17 +737,17 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
         ["All tiles", "2048", "0.780", "0.297", "CI 0.770-0.789"],
     ], [1250, 500, 800, 900, 1550], font_size=7, compact=True)
     figure(doc, FIG / "six_annotated_part1.jpg",
-           "Fig. 6. Qualitative successes and a false alarm, locked test: before, after, "
+           "Fig. 7. Qualitative successes and a false alarm, locked test: before, after, "
            "ground truth, prediction at 0.5. Tile 72, a large building change recovered "
            "cleanly; tile 939, a smaller change still recovered; tile 95, an empty ground "
            "truth where the model predicts change anyway (FM2).", width=Inches(3.35))
     figure(doc, FIG / "six_annotated_part2.jpg",
-           "Fig. 7. Three failure cases from the same locked run. Tile 33, a true change "
+           "Fig. 8. Three failure cases from the same locked run. Tile 33, a true change "
            "missed entirely (FM1); tile 762, change predicted with no pixel overlap with "
            "the label; tile 720, over-segmentation, where predicted area far exceeds the "
            "labelled footprint (FM4).", width=Inches(3.35))
     body(doc,
-         "Figs. 6 and 7 show six documented tiles from this run, chosen before the strata "
+         "Figs. 7 and 8 show six documented tiles from this run, chosen before the strata "
          "were computed: two successes, and four failures spanning every category "
          "below. Four failure modes recur. FM1, small-structure misses. Tiles with 1-256 changed "
          "pixels reach pooled F1 0.088 and 49 of 61 score exactly zero. Cause is a method "

@@ -142,9 +142,9 @@ Nine full GPU runs make the study: three seeds of FC-EF and three of FC-Siam-dif
 Controlled Differences Between Arms
 
 
-**Timing protocol.** Batch-1 latency is measured after training on the GPU with 3 warm-up forward passes, then 10 timed forward passes, with explicit device synchronization around the timed region. Data loading, host-to-device transfer, and preprocessing are outside that number, so it is a pure forward-pass cost and should not be read as end-to-end throughput. Training wall-clock is measured per epoch and summed per run.
+**Timing protocol.** Batch-1 latency is measured after training with 3 warm-up and 10 timed forward passes and explicit device synchronization, excluding data loading and transfer; training wall-clock is summed per epoch. Section VIII explains why we no longer draw a cost comparison from those numbers.
 
-**Verification.** A second team member re-derived the locked-test and absolute-difference numbers from the on-disk summaries without retraining, and `scripts/verify_reported_metrics.py` re-checks every headline number against `metrics.csv` in continuous integration. Unit and smoke tests exercise the model, loss, and metric paths without needing LEVIR on the machine.
+**Verification.** A second team member re-derived the locked-test and absolute-difference numbers from the on-disk summaries without retraining, and `scripts/verify_reported_metrics.py` re-checks every headline number against `metrics.csv` in continuous integration.
 
 ## VI. Results
 
@@ -198,11 +198,11 @@ There is a third source we initially missed, and it is the one that most limits 
 
 We make no statistical significance claim. Three seeds cannot support a hypothesis test, and we do not run one; the 0.718 against 0.543 gap is reported as a large and consistent difference under matched budgets, not as a *p*-value.
 
-**Artifact discipline.** Every table metric is the best-validation-F1 record from that run’s `summary.json`, cross-checked against `metrics.csv`. We do not quote the legacy validation `threshold_sweep` blocks in the stored summaries: they were computed from last-epoch weights after early stopping, and are labeled as such in the artifacts. Separately, we do not quote an optimal threshold from those sweeps at all, because the sweep grid runs 0.3–0.7 and the F1 argmax lands on the grid *floor* of 0.3 in 8 of 9 runs, which cannot distinguish a true optimum at 0.3 from an optimum below the grid. The reported numbers use the pre-registered 0.5 and are unaffected.
+**Artifact discipline.** Every table metric is the best-validation-F1 record from that run’s `summary.json`, cross-checked against `metrics.csv`. We quote no threshold from the stored `threshold_sweep` blocks: they come from last-epoch weights, and their F1 argmax lands on the grid *floor* of 0.3 in 8 of 9 runs, so they cannot distinguish a true optimum at 0.3 from one below the grid. The reported numbers use the pre-registered 0.5 and are unaffected.
 
 ### One-factor ablations
 
-Table VI holds the architecture fixed at FC-EF and changes one factor at a time, now on three seeds per cell. Both results contradict our expectations. Dropping Dice raises mean validation F1 from 0.718 to 0.770, and dropping augmentation raises it from 0.718 to 0.761. Fig. 4 shows the per-epoch traces behind those endpoints.
+Table VI holds the architecture fixed at FC-EF and changes one factor at a time, now on three seeds per cell. Both results contradict our expectations. Dropping Dice raises mean validation F1 from 0.718 to 0.770, and dropping augmentation raises it from 0.718 to 0.761. Fig. 4 plots the three cells with their seed spread.
 
 How far these support a conclusion is a question we want to answer carefully, because two of the three spreads overlap. The BCE gap of 0.052 is about 2.4 pooled SDs and is the firmer of the two. The augmentation gap of 0.043 comes with an SD of 0.034 on the no-augmentation arm, so the intervals overlap and we treat that result as suggestive only. Both gaps are also at or below the 0.077 within-run selection noise reported above, which is the stronger caveat: the differences we are measuring are not large relative to the noise in the procedure that picked each checkpoint. We therefore state H2 as not supported — BCE did not lose — rather than claiming BCE is better. A plausible reading of the Dice result is that at 4.6% positive rate the per-sample Dice term is dominated by the many near-empty tiles, where its gradient is noisy; we did not test that explanation, and label it a conjecture.
 
@@ -216,7 +216,7 @@ How far these support a conclusion is a question we want to answer carefully, be
 FC-EF One-Factor Ablations, Three Seeds Each
 
 
-<figure><img src="val_f1_trajectories.jpg" id="fig:traj" alt="Validation F1 per epoch at seed 1511. FC-EF+BCE rises fastest and peaks highest among matched runs." /><figcaption aria-hidden="true">Validation F1 per epoch at seed 1511. FC-EF+BCE rises fastest and peaks highest among matched runs.</figcaption></figure>
+<figure><img src="ablation_f1_bar.jpg" id="fig:ablation" alt="FC-EF one-factor ablations, three seeds each. Error bars are the sample SD; the no-augmentation interval overlaps the reference, which is why we call that result suggestive only." /><figcaption aria-hidden="true">FC-EF one-factor ablations, three seeds each. Error bars are the sample SD; the no-augmentation interval overlaps the reference, which is why we call that result suggestive only.</figcaption></figure>
 
 ### Locked test
 
@@ -252,9 +252,13 @@ Eleven further runs were added after the locked read, on a second GPU. They cann
 
 *E12, training configuration.* One run changes only the optimizer settings — learning rate 5e-4, batch 8, cosine schedule — and reaches validation F1 **0.866**, with boundary F1 0.500 against 0.338 for the locked model.
 
-*Boundary-aware loss.* A one-factor loss swap on the locked configuration reaches validation F1 0.792 and boundary F1 0.421 at its best epoch, against 0.778 and 0.338, which is the FM4 remedy of Section VII working as predicted. The run was interrupted before its budget ended and wrote no summary, so it is indicative only; we record it because it is the one follow-up that tests a remedy we had proposed rather than a setting we had fixed.
+*Boundary-aware loss.* A one-factor loss swap on the locked configuration reaches validation F1 0.792 and boundary F1 0.421 at its best epoch, against 0.778 and 0.338, which is the FM4 remedy of Section VII working as predicted.
 
-That single number is the most important caveat in this report, so we state it plainly. The gain from tuning the optimizer,  + 0.096 over the same architecture’s three-seed mean, is larger than any architecture difference we measured, and far larger than the 0.052 and 0.043 ablation gaps the study was designed to resolve. Two consequences follow. First, our architecture comparison was run in an undertrained regime, where training configuration dominates; H1 and H2 are answered for that regime and not in general, and it remains possible that late fusion would respond differently to a stronger schedule. Second, the pre-registered protocol worked exactly as intended but cost us the better model: 0.866 arrived after the freeze, so the number we report on test is 0.780 from the model we committed to. We think honouring the freeze is the right call and we note the cost rather than quietly re-locking.
+<figure><img src="followup_f1_bar.jpg" id="fig:followup" alt="Post-freeze runs against the locked model. Boundary F1 moves proportionally further than region F1 in every case, so the edge weakness of FM4 is the most tractable of our failure modes." /><figcaption aria-hidden="true">Post-freeze runs against the locked model. Boundary F1 moves proportionally further than region F1 in every case, so the edge weakness of FM4 is the most tractable of our failure modes.</figcaption></figure>
+
+The run was interrupted before its budget ended and wrote no summary, so it is indicative only; we record it because it is the one follow-up that tests a proposed remedy rather than a fixed setting.
+
+Fig. 6 puts all three against the locked model. The E12 number is the most important caveat in this report, so we state it plainly. The gain from tuning the optimizer,  + 0.096 over the same architecture’s three-seed mean, is larger than any architecture difference we measured, and far larger than the 0.052 and 0.043 ablation gaps the study was designed to resolve. Two consequences follow. First, our architecture comparison was run in an undertrained regime, where training configuration dominates; H1 and H2 are answered for that regime and not in general, and it remains possible that late fusion would respond differently to a stronger schedule. Second, the pre-registered protocol worked exactly as intended but cost us the better model: 0.866 arrived after the freeze, so the number we report on test is 0.780 from the model we committed to. We think honouring the freeze is the right call and we note the cost rather than quietly re-locking.
 
 ## VII. Error Analysis
 
@@ -275,7 +279,7 @@ Locked-Test Error Strata (No Retrain)
 
 <figure><img src="six_annotated_part2.jpg" id="fig:gallery2" alt="Three failure cases from the same locked run. Tile 33, a true change missed entirely (FM1); tile 762, change predicted with no pixel overlap with the label; tile 720, over-segmentation, where predicted area far exceeds the labelled footprint (FM4)." /><figcaption aria-hidden="true">Three failure cases from the same locked run. Tile 33, a true change missed entirely (FM1); tile 762, change predicted with no pixel overlap with the label; tile 720, over-segmentation, where predicted area far exceeds the labelled footprint (FM4).</figcaption></figure>
 
-Figs. 6 and 7 show six documented tiles from this run, chosen before the strata were computed: two successes, and four failures spanning every category below. Four failure modes recur.
+Figs. 7 and 8 show six documented tiles from this run, chosen before the strata were computed: two successes, and four failures spanning every category below. Four failure modes recur.
 
 **FM1, small-structure misses.** Tiles with 1–256 changed pixels reach pooled F1 0.088 and 49 of 61 score exactly zero. Cause is a method limitation, not a data one: three max-pool stages reduce a 256 × 256 tile to 32 × 32 at the bottleneck, so a 16 × 16-pixel building survives as roughly two cells, and the unweighted BCE gradient from those pixels is negligible against the background. Proposed remedy, untested here: a shallower stride or a multi-scale head, with the evaluation code unchanged.
 
@@ -341,7 +345,7 @@ Team Contributions (Lead + Support)
 
 ## Assistance Disclosure
 
-Anthropic Claude (Claude Code) was used as a coding and writing assistant in three specific ways. First, *code review*: it reviewed the training and scoring code and identified two defects the team then fixed, namely post-training analyses running on last-epoch instead of best-epoch weights, and the absolute-difference baseline omitting true negatives from its accuracy. Second, it wrote the first-epoch loss verification script described in Section VII-A, which the team reviewed and ran. Third, it assisted with wording and structure of this report. All experiments, all training runs, the dataset audit, the figures, and the freeze protocol were designed and executed by the team. Every number in this report was produced by an executed run and re-checked against the artifact files under `results/` by a team member; no value was supplied by a language model.
+Anthropic Claude (Claude Code) was used as a coding and writing assistant in three specific ways. First, *code review*: it reviewed the training and scoring code and identified two defects the team then fixed, namely post-training analyses running on last-epoch instead of best-epoch weights, and the absolute-difference baseline omitting true negatives from its accuracy. Second, it wrote the first-epoch loss verification script of Section VII-A, which the team reviewed and ran. Third, it assisted with wording and structure. All experiments, training runs, the dataset audit, the figures, and the freeze protocol were designed and executed by the team, and every number was re-checked against the artifacts under `results/` by a team member.
 
 ## References
 
