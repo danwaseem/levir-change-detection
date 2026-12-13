@@ -1,0 +1,57 @@
+[2026-12-12 11:27:36] Pending run starting | torch=2.11.0+cu128 | device=cuda | machine=AMD64 | mps=False | cuda=True | gpu=NVIDIA GeForce RTX 5080 Laptop GPU
+[2026-12-12 11:27:36] NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=14.71 GiB | total=15.89 GiB
+[2026-12-12 11:27:36] Manifest points at another machine (\Users\snehasingh\Desktop\datasets\levir-cd\_extracted\train\A\train_1.png). Rebuilding after download.
+[2026-12-12 11:27:36] Ensuring LEVIR-CD manifest (download if needed)
+[2026-12-12 11:28:43] E9 overfit step 1/40 | bce=0.6452 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=14.54 GiB | total=15.89 GiB
+[2026-12-12 11:28:44] E9 overfit step 10/40 | bce=0.5269 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.67 GiB | total=15.89 GiB
+[2026-12-12 11:28:44] E9 overfit step 20/40 | bce=0.4444 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.67 GiB | total=15.89 GiB
+[2026-12-12 11:28:44] E9 overfit step 30/40 | bce=0.4023 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.67 GiB | total=15.89 GiB
+[2026-12-12 11:28:44] E9 overfit step 40/40 | bce=0.3694 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.67 GiB | total=15.89 GiB
+[2026-12-12 11:28:44] Wrote results\pending\e9_overfit.json
+[2026-12-12 11:28:44] E9 initial BCE=0.6452 (zero-logit reference 0.6931) | after 40 steps 0.3694
+[2026-12-12 11:28:45] Wrote results\pending\e13_geolocation.json
+[2026-12-12 11:28:45] E13 lat/long fields found in 0/30 sampled images
+[2026-12-12 11:28:45] START E12 eval on locked FC-EF checkpoint | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.67 GiB | total=15.89 GiB
+[2026-12-12 11:29:37] Wrote results\pending\e12_eval.json
+[2026-12-12 11:29:37] E12 tiled F1=0.7777 | full-image F1=0.7861 | boundary 1px=0.5463 | 3px=0.7206
+[2026-12-12 11:29:37] START E10 full_siamese_conc_bce_dice_aug_seed42_tile256 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=14.01 GiB | total=15.89 GiB
+[2026-12-12 11:33:16] Pending run starting | torch=2.11.0+cu128 | device=cuda | machine=AMD64 | mps=False | cuda=True | gpu=NVIDIA GeForce RTX 5080 Laptop GPU
+[2026-12-12 11:33:16] NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=14.71 GiB | total=15.89 GiB
+[2026-12-12 11:33:16] Ensuring LEVIR-CD manifest (download if needed)
+[2026-12-12 11:33:41] E9 overfit step 1/200 | bce=0.6452 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=14.54 GiB | total=15.89 GiB
+[2026-12-12 11:33:41] E9 overfit step 20/200 | bce=0.4446 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.74 GiB | total=15.89 GiB
+[2026-12-12 11:33:42] E9 overfit step 40/200 | bce=0.3693 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.74 GiB | total=15.89 GiB
+[2026-12-12 11:33:42] E9 overfit step 60/200 | bce=0.3121 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.74 GiB | total=15.89 GiB
+[2026-12-12 11:33:43] E9 overfit step 80/200 | bce=0.2618 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.74 GiB | total=15.89 GiB
+[2026-12-12 11:33:43] E9 overfit step 100/200 | bce=0.2193 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.74 GiB | total=15.89 GiB
+[2026-12-12 11:33:44] E9 overfit step 120/200 | bce=0.1825 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.74 GiB | total=15.89 GiB
+[2026-12-12 11:33:44] E9 overfit step 140/200 | bce=0.1533 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.74 GiB | total=15.89 GiB
+[2026-12-12 11:33:45] E9 overfit step 160/200 | bce=0.1296 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.74 GiB | total=15.89 GiB
+[2026-12-12 11:33:45] E9 overfit step 180/200 | bce=0.1104 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.74 GiB | total=15.89 GiB
+[2026-12-12 11:33:45] E9 overfit step 200/200 | bce=0.0946 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.02 GiB | free=13.74 GiB | total=15.89 GiB
+[2026-12-12 11:33:45] Wrote results\pending\e9_overfit.json
+[2026-12-12 11:33:45] E9 initial BCE=0.6452 (zero-logit reference 0.6931) | after 200 steps 0.0946
+[2026-12-12 11:33:45] SKIP E13 (already written)
+[2026-12-12 11:33:45] SKIP E12 eval (already written)
+[2026-12-12 11:33:45] START E10 full_siamese_conc_bce_dice_aug_seed42_tile256 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.74 GiB | total=15.89 GiB
+[2026-12-12 12:04:54] DONE E10 full_siamese_conc_bce_dice_aug_seed42_tile256 | best_val_f1=0.7404391170159514 | minutes=31.2 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.84 GiB | total=15.89 GiB
+[2026-12-12 12:04:54] START E10 full_unet_bce_aug_seed42_tile256 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.84 GiB | total=15.89 GiB
+[2026-12-12 12:40:24] DONE E10 full_unet_bce_aug_seed42_tile256 | best_val_f1=0.7453903038114326 | minutes=35.5 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=14.18 GiB | total=15.89 GiB
+[2026-12-12 12:40:24] START E10 full_unet_bce_dice_noaug_seed42_tile256 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=14.18 GiB | total=15.89 GiB
+[2026-12-12 13:36:42] DONE E10 full_unet_bce_dice_noaug_seed42_tile256 | best_val_f1=0.7996917920185997 | minutes=56.3 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=14.18 GiB | total=15.89 GiB
+[2026-12-12 13:36:42] START E10 full_siamese_conc_bce_dice_aug_seed123_tile256 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=14.18 GiB | total=15.89 GiB
+[2026-12-12 14:07:41] DONE E10 full_siamese_conc_bce_dice_aug_seed123_tile256 | best_val_f1=0.7762463001797116 | minutes=31.0 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.83 GiB | total=15.89 GiB
+[2026-12-12 14:07:41] START E10 full_unet_bce_aug_seed123_tile256 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.83 GiB | total=15.89 GiB
+[2026-12-12 15:04:52] DONE E10 full_unet_bce_aug_seed123_tile256 | best_val_f1=0.786953139948395 | minutes=57.2 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.83 GiB | total=15.89 GiB
+[2026-12-12 15:04:52] START E10 full_unet_bce_dice_noaug_seed123_tile256 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.83 GiB | total=15.89 GiB
+[2026-12-12 15:32:07] DONE E10 full_unet_bce_dice_noaug_seed123_tile256 | best_val_f1=0.736792946759239 | minutes=27.2 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.83 GiB | total=15.89 GiB
+[2026-12-12 15:32:07] START E12 full_unet_bce_aug_seed1511_tile256_lr0.0005_bs8_cosine | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.83 GiB | total=15.89 GiB
+[2026-12-12 16:28:45] DONE E12 full_unet_bce_aug_seed1511_tile256_lr0.0005_bs8_cosine | best_val_f1=0.8656405764374271 | minutes=56.7 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.64 GiB | total=15.89 GiB
+[2026-12-12 16:28:45] START E11 full_unet_bce_dice_aug_seed1511_tile256_b32 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.64 GiB | total=15.89 GiB
+[2026-12-12 17:25:18] DONE E11 full_unet_bce_dice_aug_seed1511_tile256_b32 | best_val_f1=0.7642521972121411 | minutes=56.5 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.56 GiB | total=15.89 GiB
+[2026-12-12 17:25:18] START E11 full_siamese_diff_bce_dice_aug_seed1511_tile256_b32 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.56 GiB | total=15.89 GiB
+[2026-12-12 18:01:36] DONE E11 full_siamese_diff_bce_dice_aug_seed1511_tile256_b32 | best_val_f1=0.5298207563330777 | minutes=36.3 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.20 GiB | total=15.89 GiB
+[2026-12-12 18:01:36] START E11 full_siamese_conc_bce_dice_aug_seed1511_tile256_b32 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.20 GiB | total=15.89 GiB
+[2026-12-12 18:45:31] DONE E11 full_siamese_conc_bce_dice_aug_seed1511_tile256_b32 | best_val_f1=0.7724400807260747 | minutes=43.9 | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.03 GiB | total=15.89 GiB
+[2026-12-12 18:45:31] ALL PENDING ROWS FINISHED | NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=13.03 GiB | total=15.89 GiB
+[2026-12-12 20:21:35] START boundary full_unet_bce_boundary_aug_seed1511_tile256

@@ -122,6 +122,11 @@ def run_experiment(cfg: ExperimentConfig, device: torch.device | None = None) ->
         lr=cfg.LEARNING_RATE,
         weight_decay=cfg.WEIGHT_DECAY,
     )
+    scheduler = None
+    if cfg.USE_COSINE:
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimizer, T_max=max(cfg.effective_epochs(), 1)
+        )
     loss_fn = _loss_fn_for(cfg)
     n_params = count_parameters(model)
     print(f"Model={cfg.MODEL} params={n_params:,} loss={cfg.LOSS} augment={cfg.AUGMENT}")
@@ -247,6 +252,8 @@ def run_experiment(cfg: ExperimentConfig, device: torch.device | None = None) ->
             print("  saved new best checkpoint", flush=True)
 
         torch.save(state, run_dir / "last_model.pt")
+        if scheduler is not None:
+            scheduler.step()
         if cfg.RUN_MODE == "full" and epoch >= cfg.MIN_EPOCHS and bad_epochs >= cfg.EARLY_STOP_PATIENCE:
             print(f"Early stopping at epoch {epoch}; best epoch {best_epoch}")
             break

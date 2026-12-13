@@ -1,0 +1,10 @@
+{
+  "n": 1024,
+  "mean_f1": 0.26943771267369115,
+  "std_f1": 0.3617670064350449,
+  "mean_iou": 0.21893834269293838,
+  "fraction_zero_f1": 0.6181640625,
+  "fraction_with_change": 0.42578125,
+  "worst_f1_sample_index": 1,
+  "best_f1_sample_index": 577
+}

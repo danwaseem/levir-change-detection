@@ -87,11 +87,16 @@ def comparison_markdown(summaries: list[dict[str, Any]]) -> str:
         "`threshold_sweep` from the same summaries into the report (legacy last-epoch",
         "secondary blocks; see `docs/REPRODUCTION.md`).",
         "",
-        "| Run | Paper name | Loss | Aug | Seed | Val F1 | IoU | P | R | Boundary F1 | Params | Infer (s) | Synthetic |",
-        "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        "Run is the run folder; a `_b32`, `_lr…`, `_bs…` or `_cosine` suffix marks a",
+        "width, learning-rate, batch or schedule variant, which is not another seed of the",
+        "base configuration. Ckpt is the size of `best_model.pt`. Latency and checkpoint",
+        "size come from the GPU each run trained on.",
+        "",
+        "| Run | Paper name | Loss | Aug | Seed | Val F1 | IoU | P | R | Boundary F1 | Params | Ckpt (MB) | Infer (s) | Synthetic |",
+        "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     if not summaries:
-        lines.append("| — | — | — | — | — | — | — | — | — | — | — | — | no runs yet |")
+        lines.append("| — | — | — | — | — | — | — | — | — | — | — | — | — | no runs yet |")
         return "\n".join(lines) + "\n"
     # Keep finished LEVIR training runs only (drop smoke + locked-test summaries).
     summaries = [
@@ -104,8 +109,8 @@ def comparison_markdown(summaries: list[dict[str, Any]]) -> str:
     for row in summaries:
         name = row.get("paper_name") or paper_name(str(row.get("model", "")))
         lines.append(
-            "| {run} | {paper} | {loss} | {aug} | {seed} | {f1} | {iou} | {p} | {r} | {b} | {params} | {lat} | {syn} |".format(
-                run=row.get("run_mode", ""),
+            "| {run} | {paper} | {loss} | {aug} | {seed} | {f1} | {iou} | {p} | {r} | {b} | {params} | {ckpt} | {lat} | {syn} |".format(
+                run=_run_label(row),
                 paper=name,
                 loss=row.get("loss", ""),
                 aug=row.get("augment", ""),
@@ -116,6 +121,7 @@ def comparison_markdown(summaries: list[dict[str, Any]]) -> str:
                 r=_fmt(_nested(row, "val_recall")),
                 b=_fmt(_nested(row, "val_boundary_f1")),
                 params=row.get("parameters", ""),
+                ckpt=_megabytes(row.get("checkpoint_bytes")),
                 lat=_fmt(row.get("batch_one_inference_seconds")),
                 syn=row.get("synthetic", ""),
             )
@@ -129,6 +135,18 @@ def write_comparison_table(results_root: Path, destination: Path | None = None) 
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(text, encoding="utf-8")
     return destination
+
+
+def _run_label(row: dict[str, Any]) -> str:
+    """Run folder name, falling back to the run mode for summaries without a path."""
+    path = row.get("_path")
+    return Path(path).parent.name if path else str(row.get("run_mode", ""))
+
+
+def _megabytes(value: Any) -> str:
+    if value is None:
+        return ""
+    return f"{float(value) / 1e6:.1f}"
 
 
 def _fmt(value: Any) -> str:

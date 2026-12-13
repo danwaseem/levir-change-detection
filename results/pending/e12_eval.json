@@ -1,0 +1,15 @@
+{
+  "id": "E12-eval",
+  "checkpoint": "results\\experiments\\full_unet_bce_aug_seed1511_tile256\\best_model.pt",
+  "split": "val",
+  "n_pairs": 64,
+  "tiled_f1": 0.7777182609255725,
+  "stitched_full_image_f1": 0.7861346427736754,
+  "boundary_f1_1px": 0.546281066764857,
+  "boundary_f1_3px": 0.7205536888254301,
+  "brightness_jitter_f1": {
+    "b_x0.8": 0.7281927629542475,
+    "b_x1.2": 0.7367594346960923
+  },
+  "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU | pytorch_allocated=0.00 GiB | free=14.01 GiB | total=15.89 GiB"
+}

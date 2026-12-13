@@ -1,0 +1,8 @@
+{
+  "id": "E13",
+  "question": "Any residual geographic leakage?",
+  "images_checked_for_coordinates": 30,
+  "images_with_lat_long": 0,
+  "status": "blocked",
+  "note": "The public LEVIR-CD train/val/test archives do not store per-image latitude or longitude. Filename-stem overlap is already 0. A neighbourhood distance audit needs coordinates that are not in this release, so it was not invented."
+}

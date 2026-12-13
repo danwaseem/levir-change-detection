@@ -1,0 +1,162 @@
+[
+  {
+    "stem": "val_64",
+    "x": 768,
+    "y": 0,
+    "fp_pixels": 11448,
+    "gt_pixels": 0,
+    "call": "model false alarm on an empty label"
+  },
+  {
+    "stem": "val_64",
+    "x": 256,
+    "y": 0,
+    "fp_pixels": 9822,
+    "gt_pixels": 0,
+    "call": "model false alarm on an empty label"
+  },
+  {
+    "stem": "val_64",
+    "x": 512,
+    "y": 0,
+    "fp_pixels": 8379,
+    "gt_pixels": 0,
+    "call": "model false alarm on an empty label"
+  },
+  {
+    "stem": "val_51",
+    "x": 256,
+    "y": 512,
+    "fp_pixels": 7972,
+    "gt_pixels": 18773,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_39",
+    "x": 256,
+    "y": 0,
+    "fp_pixels": 7660,
+    "gt_pixels": 17133,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_13",
+    "x": 256,
+    "y": 768,
+    "fp_pixels": 7586,
+    "gt_pixels": 5656,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_51",
+    "x": 0,
+    "y": 0,
+    "fp_pixels": 7571,
+    "gt_pixels": 16641,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_20",
+    "x": 0,
+    "y": 256,
+    "fp_pixels": 7176,
+    "gt_pixels": 22670,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_39",
+    "x": 256,
+    "y": 256,
+    "fp_pixels": 7167,
+    "gt_pixels": 10144,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_17",
+    "x": 512,
+    "y": 0,
+    "fp_pixels": 6865,
+    "gt_pixels": 20800,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_17",
+    "x": 0,
+    "y": 768,
+    "fp_pixels": 6747,
+    "gt_pixels": 14277,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_64",
+    "x": 768,
+    "y": 256,
+    "fp_pixels": 6734,
+    "gt_pixels": 0,
+    "call": "model false alarm on an empty label"
+  },
+  {
+    "stem": "val_53",
+    "x": 0,
+    "y": 256,
+    "fp_pixels": 6730,
+    "gt_pixels": 19051,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_17",
+    "x": 768,
+    "y": 0,
+    "fp_pixels": 6701,
+    "gt_pixels": 24104,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_10",
+    "x": 256,
+    "y": 256,
+    "fp_pixels": 6691,
+    "gt_pixels": 1638,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_47",
+    "x": 0,
+    "y": 256,
+    "fp_pixels": 6396,
+    "gt_pixels": 0,
+    "call": "model false alarm on an empty label"
+  },
+  {
+    "stem": "val_20",
+    "x": 0,
+    "y": 0,
+    "fp_pixels": 6172,
+    "gt_pixels": 19660,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_17",
+    "x": 256,
+    "y": 512,
+    "fp_pixels": 6054,
+    "gt_pixels": 13074,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_10",
+    "x": 512,
+    "y": 512,
+    "fp_pixels": 6018,
+    "gt_pixels": 838,
+    "call": "model spills outside a labeled change"
+  },
+  {
+    "stem": "val_51",
+    "x": 512,
+    "y": 512,
+    "fp_pixels": 5997,
+    "gt_pixels": 15661,
+    "call": "model spills outside a labeled change"
+  }
+]
