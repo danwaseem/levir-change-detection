@@ -126,3 +126,28 @@ All of these need LEVIR-CD and a GPU.
 - Per-run metrics and checkpoints: `results/experiments/`
 - E9, E12 eval, E13, FM3: `results/pending/`
 - Live log: `results/pending/gpu_progress.log`
+
+### E9 follow-up: Mixed-mask tiny-batch overfit check
+
+The original E9 used eight empty-mask tiles. A follow-up
+check used six positive-mask tiles and two empty-mask tiles
+from the training split only.
+
+- Model: FC-EF with BCE
+- Environment: Apple Silicon, MPS, PyTorch 2.15.0
+- Initial BCE: 0.7686
+- Initial F1: 0.0323
+- Final BCE: 0.0482
+- Final training F1: 0.9770
+- Optimization steps: 300
+- Diagnostic result: PASS
+
+Both diagnostic targets were achieved: BCE below 0.05
+and training F1 >= 0.95. This confirms that the model can
+memorize a small mixed-mask training subset.
+
+Script: scripts/run_e9_mixed.py
+Results: results/pending/e9_overfit_mixed.json
+
+No validation or test data was used in this follow-up.
+The original E9 result and locked-test F1 remain unchanged.
