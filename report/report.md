@@ -30,7 +30,7 @@ Urban mapping needs construction and demolition signals, not every brightness sh
 
 **Contribution.** We deliver one shared PyTorch codebase covering the Daudt triad on LEVIR-CD, a scored non-learned reference, a nine-run GPU matrix with three seeds on the principal comparison, a dataset audit that names questionable samples, freeze-before-test discipline enforced in code, stratified error analysis with four named failure modes, an independent first-epoch loss verification, and a cross-member artifact reproduction check. All of it is public.
 
-**Scope.** This is a controlled course question answered with mixed evidence. We do not claim state-of-the-art LEVIR numbers, STANet reproduction, or readiness for city-scale monitoring. Section VIII lists the claims we explicitly do not make. Every number below comes from an executed run archived under `results/`.
+**Scope.** This is a controlled course question answered with mixed evidence. We do not claim state-of-the-art LEVIR numbers, STANet reproduction, or readiness for city-scale monitoring. Section VIII lists the claims we explicitly do not make. Table I summarizes the study in one view. Every number below comes from an executed run archived under `results/`.
 
 
 | **Item**           | **Our choice**                            |
@@ -125,7 +125,7 @@ then averaged over the batch. The combined objective is their unweighted sum, �
 
 Nine full GPU runs make the study: three seeds of FC-EF and three of FC-Siam-diff under BCE+Dice with augmentation, one FC-Siam-conc seed to complete the triad, one FC-EF BCE-only ablation, and one FC-EF no-augmentation ablation. Every config is archived in `configs/`. The principal comparison changes exactly one thing, the architecture, and each ablation changes exactly one factor while architecture, seed, and everything else stay fixed.
 
-**Tuning effort is equal by construction**, and this is the fairness point that matters most. No architecture received a hyperparameter search. Learning rate, weight decay, batch size, epoch budget, early-stopping rule, threshold, tiling, augmentation policy, and seeds were set once, before the matrix ran, and applied identically to all three networks. No arm was restarted, extended, or re-rolled after a poor result. The consequence is stated plainly: our numbers are not each architecture’s best attainable score, they are each architecture’s score under one shared budget, which is the only comparison this design supports.
+**Tuning effort is equal by construction**, and this is the fairness point that matters most. No architecture received a hyperparameter search. Learning rate, weight decay, batch size, epoch budget, early-stopping rule, threshold, tiling, augmentation policy, and seeds were set once, before the matrix ran, and applied identically to all three networks. No arm was restarted, extended, or re-rolled after a poor result. The consequence is stated plainly: our numbers are not each architecture’s best attainable score, they are each architecture’s score under one shared budget, which is the only comparison this design supports. Table IV lists what was held constant and what was allowed to vary.
 
 
 | **Factor**                    | **Across arms**                       |
@@ -202,7 +202,7 @@ We make no statistical significance claim. Three seeds cannot support a hypothes
 
 ### One-factor ablations
 
-Table VI holds the architecture fixed at FC-EF and changes one factor at a time, now on three seeds per cell. Both results contradict our expectations. Dropping Dice raises mean validation F1 from 0.718 to 0.770, and dropping augmentation raises it from 0.718 to 0.761.
+Table VI holds the architecture fixed at FC-EF and changes one factor at a time, now on three seeds per cell. Both results contradict our expectations. Dropping Dice raises mean validation F1 from 0.718 to 0.770, and dropping augmentation raises it from 0.718 to 0.761. Fig. 4 shows the per-epoch traces behind those endpoints.
 
 How far these support a conclusion is a question we want to answer carefully, because two of the three spreads overlap. The BCE gap of 0.052 is about 2.4 pooled SDs and is the firmer of the two. The augmentation gap of 0.043 comes with an SD of 0.034 on the no-augmentation arm, so the intervals overlap and we treat that result as suggestive only. Both gaps are also at or below the 0.077 within-run selection noise reported above, which is the stronger caveat: the differences we are measuring are not large relative to the noise in the procedure that picked each checkpoint. We therefore state H2 as not supported — BCE did not lose — rather than claiming BCE is better. A plausible reading of the Dice result is that at 4.6% positive rate the per-sample Dice term is dominated by the many near-empty tiles, where its gradient is noisy; we did not test that explanation, and label it a conjecture.
 

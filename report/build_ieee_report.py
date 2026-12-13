@@ -305,7 +305,8 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "Scope. This is a controlled course question answered with mixed evidence. We do "
          "not claim state-of-the-art LEVIR numbers, STANet reproduction, or readiness for "
          "city-scale monitoring. Section VIII lists the claims we explicitly do not make. "
-         "Every number below comes from an executed run archived under results/.")
+         "Table I summarizes the study in one view. Every number below comes from an "
+         "executed run archived under results/.")
 
     table_title(doc, "TABLE I.  PROJECT AT A GLANCE")
     add_table(doc, ["Item", "Our choice"], [
@@ -497,7 +498,8 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "identically to all three networks. No arm was restarted, extended, or re-rolled "
          "after a poor result. The consequence is stated plainly: our numbers are not each "
          "architecture's best attainable score, they are each architecture's score under "
-         "one shared budget, which is the only comparison this design supports.")
+         "one shared budget, which is the only comparison this design supports. Table IV lists "
+         "what was held constant and what was allowed to vary.")
 
     table_title(doc, "TABLE IV.  CONTROLLED DIFFERENCES BETWEEN ARMS")
     add_table(doc, ["Factor", "Across arms"], [
@@ -623,7 +625,8 @@ def build_body(doc, FIG, Inches, Pt, WD_BREAK, heading, subhead, body, figure,
          "Table VI holds the architecture fixed at FC-EF and changes one factor at a time, "
          "now on three seeds per cell. Both results contradict our expectations. Dropping "
          "Dice raises mean validation F1 from 0.718 to 0.770, and dropping augmentation "
-         "raises it from 0.718 to 0.761.", indent=False)
+         "raises it from 0.718 to 0.761. Fig. 4 shows the per-epoch traces behind those "
+         "endpoints.", indent=False)
     body(doc,
          "How far these support a conclusion is a question we want to answer carefully, "
          "because two of the three spreads overlap. The BCE gap of 0.052 is about 2.4 "
