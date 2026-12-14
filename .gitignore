@@ -77,3 +77,7 @@ htmlcov/
 # Deck PDF is a build output of the .pptx; export it from PowerPoint at submission time.
 /presentation/LEVIR_Change_Detection_DATA255.pdf
 /presentation/node_modules
+
+# Report and presentation are kept local (submitted on Canvas), not on GitHub.
+/report/
+/presentation/
