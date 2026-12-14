@@ -27,13 +27,13 @@
   "principal": {
     "FC-EF": {
       "f1": {
-        "mean": 0.7185,
+        "mean": 0.718499,
         "sd": 0.014,
         "n": 3,
         "values": [
+          0.727,
           0.7261,
-          0.7024,
-          0.727
+          0.7024
         ],
         "seeds": [
           42,
@@ -67,13 +67,13 @@
     },
     "FC-Siam-diff": {
       "f1": {
-        "mean": 0.5435,
+        "mean": 0.543468,
         "sd": 0.0551,
         "n": 3,
         "values": [
+          0.6063,
           0.5208,
-          0.5033,
-          0.6063
+          0.5033
         ],
         "seeds": [
           42,
@@ -107,13 +107,13 @@
     },
     "FC-Siam-conc": {
       "f1": {
-        "mean": 0.7632,
+        "mean": 0.763236,
         "sd": 0.0198,
         "n": 3,
         "values": [
+          0.7404,
           0.7762,
-          0.773,
-          0.7404
+          0.773
         ],
         "seeds": [
           42,
@@ -147,13 +147,13 @@
     },
     "FC-EF BCE": {
       "f1": {
-        "mean": 0.77,
+        "mean": 0.770021,
         "sd": 0.0218,
         "n": 3,
         "values": [
+          0.7454,
           0.787,
-          0.7777,
-          0.7454
+          0.7777
         ],
         "seeds": [
           42,
@@ -187,13 +187,13 @@
     },
     "FC-EF no-aug": {
       "f1": {
-        "mean": 0.7607,
+        "mean": 0.760656,
         "sd": 0.0341,
         "n": 3,
         "values": [
+          0.7997,
           0.7368,
-          0.7455,
-          0.7997
+          0.7455
         ],
         "seeds": [
           42,
@@ -301,7 +301,7 @@
   },
   "strata": {
     "empty_n": 1113,
-    "empty_fa_pct": 19.1,
+    "empty_fa_pct": 19.0,
     "empty_fa_n": 212,
     "small_n": 61,
     "small_f1": 0.088,
@@ -383,6 +383,64 @@
     "low": 0.3,
     "high": 0.7,
     "floor_hits": 11,
+    "legacy_floor_hits": 8,
+    "n_legacy": 9,
     "n_runs": 19
+  },
+  "gaps": {
+    "bce_minus_bcedice": 0.052,
+    "noaug_minus_aug": 0.043,
+    "noaug_minus_aug_unrounded": 0.0422,
+    "bce_minus_noaug": 0.009,
+    "ef_minus_diff": 0.175,
+    "conc_minus_ef": 0.045,
+    "e12_minus_bce_seed1511": 0.088,
+    "e12_minus_bce_mean": 0.096
+  },
+  "e9_original": {
+    "n_tiles": 8,
+    "positive_fraction": 0.0,
+    "steps": 200,
+    "initial_bce": 0.645,
+    "final_bce": 0.095,
+    "overfit_ok": false
+  },
+  "e9_mixed": {
+    "positive_tiles": 6,
+    "empty_tiles": 2,
+    "steps": 300,
+    "seconds": 14.3,
+    "runtime": "torch=2.15.0 | device=mps | machine=arm64 | mps=True | cuda=False",
+    "initial_bce": 0.769,
+    "final_bce": 0.048,
+    "initial_f1": 0.032,
+    "final_f1": 0.977,
+    "overfit_ok": true
+  },
+  "boundary_run": {
+    "epochs_run": 23,
+    "best_epoch": 20,
+    "f1": 0.792,
+    "boundary_f1": 0.421,
+    "interrupted": true
+  },
+  "reproduction": {
+    "original_val_f1": 0.77772,
+    "reproduced_val_f1": 0.77772,
+    "abs_diff": 1.5e-06,
+    "by": "Rajesh Paruchuri (commit 1bdc94b), scripts/run_pending.py E12-eval"
+  },
+  "audit": {
+    "identical_empty_masks": 65,
+    "identical_empty_per_split": {
+      "train": 47,
+      "val": 8,
+      "test": 10
+    },
+    "byte_identical_images": 0,
+    "nonbinary_masks": 32,
+    "nonbinary_px": 709,
+    "nonbinary_fraction": 1.06e-06,
+    "total_mask_px": 667942912
   }
 }
