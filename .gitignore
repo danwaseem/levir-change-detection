@@ -52,6 +52,15 @@ __pycache__/
 /report/*.out
 /report/*.synctex.gz
 /docs/progress-report-week-3-4/*.pdf
+# Superseded personal draft of the progress report. The submitted team version
+# is docs/Data255_ProgressReport.pdf; these stay on disk only.
+/docs/progress_report.pdf
+/docs/progress_report.docx
+
+# Built demo page: it embeds the locked checkpoint's predictions, so it is
+# rebuilt from demo/build_demo.py rather than tracked. A page built without a
+# checkpoint holds random-weight predictions and must never be published.
+/demo/site/
 
 # Internal team checklist image (not for the public repo)
 /docs/report_gaps_table.png
