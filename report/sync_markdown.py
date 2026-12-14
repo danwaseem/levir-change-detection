@@ -200,9 +200,13 @@ def build_markdown() -> str:
 
     body = expand_multicolumn(resolve_refs(body))
     # \cd / \cdp are IEEEtran-only wrappers for inline code and breakable paths.
-    for macro in ("\\cdp{", "\\cd{"):
-        body = body.replace(macro, "\\texttt{")
-        abstract = abstract.replace(macro, "\\texttt{")
+    def _code(m: re.Match) -> str:
+        return "\\texttt{" + re.sub(r"(?<!\\)_", r"\\_", m.group(1)) + "}"
+
+    for macro in ("cdp", "cd"):
+        pat = r"\\" + macro + r"\{([^{}]*)\}"
+        body = re.sub(pat, _code, body)
+        abstract = re.sub(pat, _code, abstract)
 
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
