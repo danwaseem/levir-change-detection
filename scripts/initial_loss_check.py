@@ -9,13 +9,15 @@ think we optimised.
 
 Three things this catches that a falling loss curve alone does not:
 
-  * a label-scale bug. With masks left at 0/255 instead of 0/1, binary
-    cross-entropy is not bounded by ln 2 and epoch 1 would sit far above it.
+  * a gross label-scale problem. A first-epoch BCE below ln 2 means the
+    network beat an uninformed predictor; it does not by itself prove the mask
+    scale is right (E9 on mixed-mask tiles is the stronger check).
   * a loss that is not cross-entropy over the stated class balance, e.g. a
     reduction or a class weight applied by accident.
-  * a BCE+Dice run whose Dice term is mis-composed. The pure-BCE run shares
-    architecture, seed and augmentation with one BCE+Dice run, so their
-    first-epoch difference bounds the Dice contribution.
+  * a rough sanity bound on the Dice term. The pure-BCE run shares
+    architecture, seed and augmentation with one BCE+Dice run, but the two are
+    separately trained, so subtracting their losses does NOT isolate the Dice
+    term. Treat the number as context, not evidence.
 
 What E9 does not cover: it says the objective is the one we meant to optimise,
 not that the model solves the task for the right reason. The natural follow-up
@@ -41,8 +43,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CLASS_DISTRIBUTION = ROOT / "results" / "levir_audit" / "class_distribution.csv"
 EXPERIMENTS = ROOT / "results" / "experiments"
 
-# Same architecture, seed and augmentation; only LOSS differs. Their epoch-1
-# difference is what the added Dice term contributed.
+# Same architecture, seed and augmentation; only LOSS differs. The runs are
+# trained separately, so the epoch-1 difference only roughly brackets the Dice
+# term and does not isolate it.
 BCE_RUN = "full_unet_bce_aug_seed1511_tile256"
 BCE_DICE_RUN = "full_unet_bce_dice_aug_seed1511_tile256"
 
@@ -93,7 +96,7 @@ def check() -> dict:
             "name": "BCE is bounded by the uninformed loss",
             "detail": f"epoch-1 train BCE {measured:.4f} < ln 2 = {UNINFORMED_BCE:.4f}",
             "passed": 0.0 < measured < UNINFORMED_BCE,
-            "why": "masks are 0/1, not 0/255, and epoch 1 did not diverge",
+            "why": "epoch 1 beat an uninformed predictor; this does not prove the mask scale",
         },
         {
             "name": "BCE beats the best constant predictor",
@@ -115,13 +118,13 @@ def check() -> dict:
             ),
         },
         {
-            "name": "Dice term is composed as expected",
+            "name": "Dice term difference is in a plausible range (not isolated)",
             "detail": (
                 f"{BCE_DICE_RUN} minus {BCE_RUN} at epoch 1 = "
                 f"{dice_component:.4f}, inside [{DICE_BOUNDS[0]}, {DICE_BOUNDS[1]}]"
             ),
             "passed": DICE_BOUNDS[0] <= dice_component <= DICE_BOUNDS[1],
-            "why": "Dice loss tends to 1 when predicted and true masks barely overlap",
+            "why": "rough consistency only; separately trained runs do not isolate the Dice term",
         },
     ]
     return {
@@ -161,7 +164,7 @@ def main() -> int:
             f" train={run['train_loss']:.4f} val={run['val_loss']:.4f}"
             f" val_f1={run['val_f1']:.4f}"
         )
-    print(f"  implied Dice component{'':<24} {result['dice_component']:.4f}")
+    print(f"  BCE+Dice minus BCE, epoch 1{'':<19} {result['dice_component']:.4f}")
 
     print("\nChecks")
     for c in result["checks"]:
@@ -170,9 +173,9 @@ def main() -> int:
         print(f"         so: {c['why']}")
 
     print(
-        "\nCaveat: the two runs diverge after the first optimiser step, so the\n"
-        "implied Dice component is a close bound rather than an exact split of\n"
-        "the BCE+Dice objective."
+        "\nCaveat: the two runs are trained separately and diverge after the first\n"
+        "optimiser step, so this loss difference does NOT isolate the Dice term.\n"
+        "Treat it as rough context, not as evidence."
     )
     print("\nVERDICT:", "all checks passed" if result["all_passed"] else "CHECK FAILED")
     return 0 if result["all_passed"] else 1
