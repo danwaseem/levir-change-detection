@@ -6,7 +6,7 @@
 **Metrics / tables / reproduction (+ locked-test verify):** Rajesh Paruchuri  
 **Initial record:** 2026-11-18  
 **Re-verified:** 2026-11-18 (Rajesh on clean `main`)  
-*Note (2026-12-13): this line and the 2026-11-18 sign-off were committed by Sneha; git shows no commit by Rajesh before 2026-11-29. Rajesh to confirm he ran these commands on that date.*  
+*Note (2026-12-13): this line and the 2026-11-18 sign-off were committed by Sneha; git shows no commit by Rajesh before 2026-11-29. Rajesh to confirm he ran these commands on that date.*
 **Scoring-integrity follow-up:** 2026-11-23 (secondary-field labels + stronger verifier on `main`)
 
 This check does **not** require full retraining. It verifies that reported numbers match on-disk artifacts.
