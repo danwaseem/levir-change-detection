@@ -86,7 +86,7 @@ def to_markdown(rows: list[dict]) -> str:
         sd = r["best_val_f1_sd"]
         f1 = f"{r['best_val_f1_mean']:.3f}" + (f" ± {sd:.3f}" if sd is not None else "")
         lines.append(
-            f"| {r['model']} | {r['loss']} | {r['augment']} | {r['variant'] or '—'} "
+            f"| {r['model']} | {r['loss']} | {r['augment']} | {r['variant'] or 'original'} "
             f"| {', '.join(map(str, r['seeds']))} "
             f"| {f1} | {r['val_iou_mean']:.3f} | {r['val_precision_mean']:.3f} "
             f"| {r['val_recall_mean']:.3f} | {r['val_boundary_f1_mean']:.3f} "
@@ -98,7 +98,7 @@ def to_markdown(rows: list[dict]) -> str:
 def main() -> None:
     print(to_markdown(summarize(load_summaries())))
     print("\nSD is the sample standard deviation (n - 1). Single-seed rows show no SD.")
-    print("Variant '—' is the original matrix setting: width 16, lr 1e-3, batch 4, no cosine.")
+    print("Variant 'original' is the original matrix setting: width 16, lr 1e-3, batch 4, no cosine.")
     print("Train minutes mix two GPUs (RTX 4090 for the nine-run matrix, RTX 5080 Laptop for E10-E12).")
 
 

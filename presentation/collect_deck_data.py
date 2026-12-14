@@ -63,13 +63,16 @@ def group(pattern: str) -> list[dict]:
 
 
 def spread(runs: list[dict], field: str) -> dict:
+    # Values and seeds in the same (seed) order. Mean kept at 6 decimals so a
+    # later toFixed(3) cannot round 0.718499 up to 0.719.
+    runs = sorted(runs, key=lambda r: r["seed"])
     vals = [r[field] for r in runs]
     return {
-        "mean": round(stats.mean(vals), 4),
-        "sd": round(stats.stdev(vals), 4) if len(vals) > 1 else None,
+        "mean": round(stats.mean(vals), 6),
+        "sd": round(stats.stdev(vals), 4) if len(vals) > 1 else None,  # sample SD (n-1)
         "n": len(vals),
         "values": [round(v, 4) for v in vals],
-        "seeds": sorted(r["seed"] for r in runs),
+        "seeds": [r["seed"] for r in runs],
     }
 
 
@@ -140,16 +143,49 @@ def main() -> int:
     ep1_bce = float(first_epoch(bce_run)["train_loss"])
     ep1_dice = float(first_epoch(dice_run)["train_loss"])
 
-    # Threshold-grid floor check.
-    floor_hits, grid = 0, None
+    # Threshold-grid floor check. Legacy sweeps (nine original runs) were scored
+    # on last-epoch weights; count them separately from the corrected ones.
+    floor_hits, legacy_floor_hits, n_legacy, grid = 0, 0, 0, None
     for r in all_runs:
         sweep = r.get("threshold_sweep") or []
         if not sweep:
             continue
         ths = [s["threshold"] for s in sweep]
         grid = (min(ths), max(ths))
+        legacy = r.get("secondary_artifacts_source") == "last_epoch_weights"
+        n_legacy += legacy
         if max(sweep, key=lambda s: s["f1"])["threshold"] == min(ths):
             floor_hits += 1
+            legacy_floor_hits += legacy
+
+    # Gaps are differences of the DISPLAYED (3-decimal) means and run values, so
+    # they match the numbers on the slides and in the report (e.g. 0.761 - 0.718
+    # = 0.043; the unrounded difference is 0.0422).
+    def mean_f1(pat: str) -> float:
+        return round(stats.mean(r["best_val_f1"] for r in group(pat)), 3)
+
+    ef_mean, diff_mean = mean_f1(PRINCIPAL["FC-EF"]), mean_f1(PRINCIPAL["FC-Siam-diff"])
+    conc_mean, bce_mean = mean_f1(PRINCIPAL["FC-Siam-conc"]), mean_f1(PRINCIPAL["FC-EF BCE"])
+    noaug_mean = mean_f1(PRINCIPAL["FC-EF no-aug"])
+    e12_f1 = round(load(FOLLOWUP["FC-EF E12"])["best_val_f1"], 3)
+    bce1511_raw = load(bce_run)["best_val_f1"]
+    bce1511 = round(bce1511_raw, 3)
+    pending = ROOT / "results" / "pending"
+    e9o = json.loads((pending / "e9_overfit.json").read_text())
+    e9m = json.loads((pending / "e9_overfit_mixed.json").read_text())
+    e12_eval = json.loads((pending / "e12_eval.json").read_text())
+    hash_audit_path = AUDIT / "label_hash_audit.json"
+    hash_audit = json.loads(hash_audit_path.read_text()) if hash_audit_path.exists() else None
+    boundary_run = EXP / "full_unet_bce_boundary_aug_seed1511_tile256" / "metrics.csv"
+    boundary = None
+    if boundary_run.exists():
+        with boundary_run.open(newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        best = max(rows, key=lambda r: float(r["val_f1"]))
+        boundary = {"epochs_run": len(rows), "best_epoch": int(best["epoch"]),
+                    "f1": round(float(best["val_f1"]), 3),
+                    "boundary_f1": round(float(best["val_boundary_f1"]), 3),
+                    "interrupted": not (boundary_run.parent / "summary.json").exists()}
 
     data = {
         "generated_from": "results/ artifacts; regenerate with collect_deck_data.py",
@@ -214,7 +250,9 @@ def main() -> int:
                       "recall_pct": round(tp / (tp + fn) * 100, 1)},
         "strata": {
             "empty_n": strata["strata"]["empty"]["n"],
-            "empty_fa_pct": round(strata["strata"]["empty"]["false_alarm_tile_rate"] * 100, 1),
+            # From counts, not the 4-decimal stored rate (0.1905 would round to 19.1).
+            "empty_fa_pct": round(strata["strata"]["empty"]["n_false_alarm_tiles"]
+                                  / strata["strata"]["empty"]["n"] * 100, 1),
             "empty_fa_n": strata["strata"]["empty"]["n_false_alarm_tiles"],
             "small_n": strata["strata"]["small_1_to_256"]["n"],
             "small_f1": round(strata["strata"]["small_1_to_256"]["pooled_f1"], 3),
@@ -270,7 +308,42 @@ def main() -> int:
         "threshold_grid": {"low": grid[0] if grid else None,
                            "high": grid[1] if grid else None,
                            "floor_hits": floor_hits,
+                           "legacy_floor_hits": legacy_floor_hits,
+                           "n_legacy": n_legacy,
                            "n_runs": len(all_runs)},
+        "gaps": {
+            "bce_minus_bcedice": round(bce_mean - ef_mean, 3),
+            "noaug_minus_aug": round(noaug_mean - ef_mean, 3),
+            "noaug_minus_aug_unrounded": round(stats.mean(r["best_val_f1"] for r in group(PRINCIPAL["FC-EF no-aug"]))
+                                               - stats.mean(r["best_val_f1"] for r in group(PRINCIPAL["FC-EF"])), 4),
+            "bce_minus_noaug": round(bce_mean - noaug_mean, 3),  # two factors differ
+            "ef_minus_diff": round(ef_mean - diff_mean, 3),
+            "conc_minus_ef": round(conc_mean - ef_mean, 3),
+            "e12_minus_bce_seed1511": round(e12_f1 - bce1511, 3),
+            "e12_minus_bce_mean": round(e12_f1 - bce_mean, 3),
+        },
+        "e9_original": {"n_tiles": e9o["n_real_tiles"], "positive_fraction": e9o["positive_pixel_fraction"],
+                        "steps": e9o["steps"], "initial_bce": round(e9o["initial_bce"], 3),
+                        "final_bce": round(e9o["final_bce"], 3), "overfit_ok": e9o["overfit_ok"]},
+        "e9_mixed": {"positive_tiles": e9m["positive_tiles"], "empty_tiles": e9m["empty_tiles"],
+                     "steps": e9m["steps"], "seconds": round(e9m["seconds"], 1), "runtime": e9m["runtime"],
+                     "initial_bce": round(e9m["initial"]["bce"], 3), "final_bce": round(e9m["final"]["bce"], 3),
+                     "initial_f1": round(e9m["initial"]["f1"], 3), "final_f1": round(e9m["final"]["f1"], 3),
+                     "overfit_ok": e9m["overfit_ok"]},
+        "boundary_run": boundary,
+        "reproduction": {"original_val_f1": round(bce1511_raw, 5),
+                         "reproduced_val_f1": round(e12_eval["tiled_f1"], 5),
+                         "abs_diff": float(f"{abs(e12_eval['tiled_f1'] - bce1511_raw):.1e}"),
+                         "by": "Rajesh Paruchuri (commit 1bdc94b), scripts/run_pending.py E12-eval"},
+        "audit": None if hash_audit is None else {
+            "identical_empty_masks": hash_audit["duplicate_label_groups"][0]["count"],
+            "identical_empty_per_split": hash_audit["duplicate_label_groups"][0]["per_split"],
+            "byte_identical_images": len(hash_audit["byte_identical_image_groups"]),
+            "nonbinary_masks": sum(hash_audit["masks_with_nonbinary_values"].values()),
+            "nonbinary_px": hash_audit["nonbinary_pixels"],
+            "nonbinary_fraction": float(f"{hash_audit['nonbinary_fraction_of_all_pixels']:.3g}"),
+            "total_mask_px": hash_audit["total_mask_pixels"],
+        },
     }
 
     OUT.write_text(json.dumps(data, indent=2))

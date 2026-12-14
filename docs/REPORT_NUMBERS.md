@@ -23,18 +23,20 @@ this page to re-check a number before quoting it. All commands are read-only.
 | Abs-diff baseline val F1 | 0.129 (threshold 0.4) | `results/absdiff_baseline/summary.json` | `make verify` |
 | Changed-pixel share per split | 4.59% / 4.20% / 5.09% | `results/levir_audit/class_distribution.csv` | read the CSV |
 | Grey-valued masks | 32 (24 / 3 / 5) | `results/levir_audit/quality_issues.csv` | read the CSV |
-| Byte-identical label files | 10, all empty masks | `quality_issues.csv` + `image_mask_quality.csv` (0 changed px) | read the CSVs |
+| Byte-identical label files | 65, all empty masks (47 train / 8 val / 10 test); the `quality_issues.csv` detail field lists only 10 | `results/levir_audit/label_hash_audit.json` | `python scripts/label_hash_audit.py --root $LEVIR_DATA_ROOT` |
+| Nonbinary pixels | 709 px = 1.06e-6 of 667,942,912 mask px (2.28e-5 of 31,066,643 changed px) | `label_hash_audit.json`; also `quality_issues.csv`, `class_distribution.csv` | `python scripts/label_hash_audit.py` |
+| Byte-identical A/B images | 0 of 1,274 | `label_hash_audit.json` (`byte_identical_image_groups`) | `python scripts/label_hash_audit.py` |
 | GPU hours, main matrix | 7.2 h over 9 runs | `total_minutes` in each matrix `summary.json` | sum the field |
-| GPU minutes, follow-up runs | 476 min over 11 runs | `total_minutes` per follow-up `summary.json`, plus `elapsed_seconds` for the boundary run | sum the fields |
+| GPU minutes, follow-up runs | 431.6 min over 10 completed runs, plus about 46 min for the interrupted boundary run (about 476 min in total) | `total_minutes` per follow-up `summary.json`, `elapsed_seconds` for the boundary run | sum the fields |
 | Constant-predictor BCE, H(p) per split | 0.186 / 0.174 / 0.201 nats | derived from `class_distribution.csv` | `make initloss` |
 | Uninformed BCE (p = 0.5) | ln 2 = 0.693 nats | closed form | `make initloss` |
 | Measured epoch-1 train BCE | 0.163 | `full_unet_bce_aug_seed1511_tile256/metrics.csv` | `make initloss` |
-| Implied Dice component at epoch 1 | 0.880 | the two `seed1511` aug runs, BCE+Dice minus BCE | `make initloss` |
+| First-epoch loss difference, BCE+Dice minus BCE | 0.880 | the two `seed1511` aug runs; separately trained, so this does NOT isolate the Dice term and is not cited as evidence in the report | `make initloss` |
 
 ## Conventions
 
 - **± is the sample standard deviation (n − 1)** over seeds 42, 123 and 1511.
-  Population SD would give 0.011 and 0.045 instead; we report the sample SD.
+  Population SD would give 0.011 and 0.045 instead (FC-EF and FC-Siam-diff, F1); we report the sample SD, 0.014 and 0.055. FC-Siam-conc: 0.763 ± 0.020.
 - **Two GPUs, never pooled.** The nine matrix runs have
   `PROJECT_ROOT` starting `/app/dl` (RTX 4090); the ten follow-up runs were
   executed later on an RTX 5080 Laptop GPU. That field is the only reliable
@@ -42,13 +44,13 @@ this page to re-check a number before quoting it. All commands are read-only.
   not average wall-clock or latency across the two sets.
 - **One run is incomplete and the tooling skips it.**
   `full_unet_bce_boundary_aug_seed1511_tile256` has only `config.json` and
-  `metrics.csv` — it was interrupted at epoch 23 of 30 and never wrote a
+  `metrics.csv`; it was interrupted at epoch 23 of 30 and never wrote a
   `summary.json`, so `summarize_seeds.py` and `verify_reported_metrics.py`
   do not see it. Its numbers are read from `metrics.csv` at the best epoch and
   the report labels them indicative, not a completed arm.
 - **Do not quote a latency comparison between architectures.** Batch-1 latency
   for one identical FC-EF config measures 1.37 / 2.72 / 3.43 ms across its three
-  seeds — a 2.5× spread for the same network, larger than any between-model
+  seeds, a 2.5× spread for the same network, larger than any between-model
   difference. The report withdraws that comparison; only the parameter counts
   support a size claim.
 - Values are rounded from the full-precision number, not from an already

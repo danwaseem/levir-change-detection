@@ -1,4 +1,4 @@
-# Individual contribution statement — Sneha Singh
+# Individual contribution statement: Sneha Singh
 
 **Team:** BuildSafe Vision · DATA 255 Fall 2026
 
