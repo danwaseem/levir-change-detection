@@ -44,13 +44,13 @@ this page to re-check a number before quoting it. All commands are read-only.
   not average wall-clock or latency across the two sets.
 - **One run is incomplete and the tooling skips it.**
   `full_unet_bce_boundary_aug_seed1511_tile256` has only `config.json` and
-  `metrics.csv` — it was interrupted at epoch 23 of 30 and never wrote a
+  `metrics.csv`; it was interrupted at epoch 23 of 30 and never wrote a
   `summary.json`, so `summarize_seeds.py` and `verify_reported_metrics.py`
   do not see it. Its numbers are read from `metrics.csv` at the best epoch and
   the report labels them indicative, not a completed arm.
 - **Do not quote a latency comparison between architectures.** Batch-1 latency
   for one identical FC-EF config measures 1.37 / 2.72 / 3.43 ms across its three
-  seeds — a 2.5× spread for the same network, larger than any between-model
+  seeds, a 2.5× spread for the same network, larger than any between-model
   difference. The report withdraws that comparison; only the parameter counts
   support a size claim.
 - Values are rounded from the full-precision number, not from an already

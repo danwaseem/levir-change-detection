@@ -120,7 +120,7 @@ def to_markdown(result: dict) -> str:
             f"| {thr['best_threshold']:.1f} | {thr['gain_over_0.5']:+.3f} |"
             if thr
             else f"| {name} | {r['epochs']} | {r['best_epoch']} | {r['best_f1']:.3f} "
-            f"| {r['settled_sd']:.3f} | {r['settled_range']:.3f} | {r['max_epoch_drop']:.3f} | — | — |"
+            f"| {r['settled_sd']:.3f} | {r['settled_range']:.3f} | {r['max_epoch_drop']:.3f} | n/a | n/a |"
         )
     return "\n".join(lines)
 

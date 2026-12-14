@@ -96,7 +96,7 @@ def comparison_markdown(summaries: list[dict[str, Any]]) -> str:
         "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     if not summaries:
-        lines.append("| — | — | — | — | — | — | — | — | — | — | — | — | — | no runs yet |")
+        lines.append("| - | - | - | - | - | - | - | - | - | - | - | - | - | no runs yet |")
         return "\n".join(lines) + "\n"
     # Keep finished LEVIR training runs only (drop smoke + locked-test summaries).
     summaries = [

@@ -1,7 +1,7 @@
 # Deep Learning for Building Change Detection in Multi-Temporal Satellite Imagery
 
 **Course:** DATA 255 Deep Learning Vision · Fall 2026  
-**Team:** BuildSafe Vision — Sneha Singh · Ritika Mukesh Neema · Danish Waseem · Rajesh Paruchuri  
+**Team:** BuildSafe Vision: Sneha Singh · Ritika Mukesh Neema · Danish Waseem · Rajesh Paruchuri  
 **Repo:** https://github.com/danwaseem/levir-change-detection
 
 Compares a six-channel U-Net (**FC-EF**) with shared-encoder Siamese U-Nets on [LEVIR-CD](https://justchenhao.github.io/LEVIR/) for building construction and demolition.
@@ -47,7 +47,7 @@ Individual statements: [Sneha](individual-contribution/sneha_singh.md) · [Ritik
 
 ---
 
-## Team roles (even split — lead + support)
+## Team roles (even split: lead + support)
 
 | Member | Technical lead | Also supports |
 | --- | --- | --- |
@@ -68,25 +68,25 @@ Full checklist and cross-review pairs: [`docs/TEAM_WORK_DIVISION.md`](docs/TEAM_
 | GPU 9-run matrix (RTX 4090) + comparison table | Done |
 | Follow-up runs (RTX 5080 Laptop): 10 completed (extra seeds, width 32, E12 config) + 1 interrupted boundary-loss run (indicative only) | Done / interrupted |
 | Locked test (FC-EF BCE, seed 1511) | Done, test F1 **0.780** (one scoring run; later artifact reads and the six-tile gallery are verification only) |
-| Locked-test error strata + bootstrap CI | Done — `error_strata.json` / report Table VI |
-| Artifact metric verifier (no GPU) | Done — `scripts/verify_reported_metrics.py` |
+| Locked-test error strata + bootstrap CI | Done: `error_strata.json` / report Table VI |
+| Artifact metric verifier (no GPU) | Done: `scripts/verify_reported_metrics.py` |
 | Leakage audit | Stem overlap = 0. Geographic leakage **unresolved** (no coordinates in our copy). 65 byte-identical empty masks appear in all three splits (47 / 8 / 10) |
 | Report write-up + figures | Done |
 | Assistance disclosure | Done: Claude and ChatGPT, see the report's Assistance Disclosure |
-| Presentation decks (PDF/PPTX) | Done — [`presentation/`](presentation/) |
+| Presentation decks (PDF/PPTX) | Done: [`presentation/`](presentation/) |
 | Confidential peer assessment | Each member / Canvas (outside repo) |
 
 No further training is required for submission. Numbers come only from `results/`.
 
 **Checkpoints.** Weights are not in git. A backup of the checkpoints of the **original nine-run matrix** is on Google Drive: https://drive.google.com/file/d/1UYc04gqsm2OitYEezJtXVYsHnYeSnRVI/view?usp=sharing. It does not contain the follow-up runs' checkpoints. See [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md).
 
-**Cite from summaries:** `best_val_f1` (and matching `val_*` headline fields) and locked-test metrics. Do **not** cite `threshold_sweep` or embedded val `failure_summary` / `per_image_val_summary` inside the nine legacy `full_*/summary.json` files — those secondary blocks are labeled `last_epoch_weights` (see `docs/REPRODUCTION.md`). Error analysis in the report uses locked-test strata.
+**Cite from summaries:** `best_val_f1` (and matching `val_*` headline fields) and locked-test metrics. Do **not** cite `threshold_sweep` or embedded val `failure_summary` / `per_image_val_summary` inside the nine legacy `full_*/summary.json` files; those secondary blocks are labeled `last_epoch_weights` (see `docs/REPRODUCTION.md`). Error analysis in the report uses locked-test strata.
 
 ---
 
 ## Dataset
 
-[LEVIR-CD](https://justchenhao.github.io/LEVIR/) — 637×1024² RGB pairs (Texas, 0.5 m/px) with binary building-change masks (31,333 change instances; one expert annotator, double-checked by another). First released in 2020 with no explicit version id; downloads via Baidu Drive and Google Drive. The project page names no license: it says academic use only, no commercial use, Google Earth terms apply. The page mentions a 2023 update adding latitude/longitude, which our copy lacks. Imagery is **not** in Git. We did not record the download date.
+[LEVIR-CD](https://justchenhao.github.io/LEVIR/): 637×1024² RGB pairs (Texas, 0.5 m/px) with binary building-change masks (31,333 change instances; one expert annotator, double-checked by another). First released in 2020 with no explicit version id; downloads via Baidu Drive and Google Drive. The project page names no license: it says academic use only, no commercial use, Google Earth terms apply. The page mentions a 2023 update adding latitude/longitude, which our copy lacks. Imagery is **not** in Git. We did not record the download date.
 
 | Split | Pairs | 256² tiles |
 | --- | ---: | ---: |

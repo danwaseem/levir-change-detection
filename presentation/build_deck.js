@@ -526,7 +526,7 @@ function hdr(cells) {
     isTextBox: true, margin: 0, objectName: "push-hd",
   });
   bullets(s, [
-    `Within-run selection noise is SD ${D.stability.baseline_sd} — larger than either gap`,
+    `Within-run selection noise is SD ${D.stability.baseline_sd}, larger than either gap`,
     "So we say Dice did not help, not that BCE is better",
     `The no-aug arm's own SD is ${D.principal["FC-EF no-aug"].f1.sd.toFixed(3)}, so those intervals overlap`,
     "Conjecture, untested: at 4.6% positives the per-sample Dice term is dominated by near-empty tiles",
@@ -543,7 +543,7 @@ function hdr(cells) {
   s.addText("What we found after the freeze", { placeholder: "title" });
 
   card(s, M, 1.28, 5.9, 1.95, "e11-card");
-  s.addText("E11 — double the width (matched seed 1511)", {
+  s.addText("E11: double the width (matched seed 1511)", {
     x: M + 0.25, y: 1.43, w: 5.4, h: 0.32, fontSize: 14, bold: true,
     color: THEME.colors.accent1, isTextBox: true, margin: 0, objectName: "e11-hd",
   });
@@ -559,7 +559,7 @@ function hdr(cells) {
     x: M + 6.2, y: 1.28, w: 5.93, h: 1.95, rectRadius: 0.08,
     fill: { color: THEME.colors.accent2 }, line: { color: THEME.colors.accent2 }, objectName: "e12-card",
   });
-  s.addText("E12 — three settings changed together", {
+  s.addText("E12: three settings changed together", {
     x: M + 6.45, y: 1.43, w: 5.4, h: 0.32, fontSize: 14, bold: true,
     color: "FFFFFF", isTextBox: true, margin: 0, objectName: "e12-hd",
   });
@@ -614,7 +614,7 @@ function hdr(cells) {
   );
   s.addText(
     `The model finds ${D.confusion.recall_pct}% of changed pixels and false-alarms on only ` +
-    `${D.confusion.fp_rate_pct}% of unchanged ones — but unchanged outnumber changed 19 to 1, ` +
+    `${D.confusion.fp_rate_pct}% of unchanged ones, but unchanged outnumber changed 19 to 1, ` +
     `so that small rate still yields 1.62M false positives. That is why precision sits at ${D.locked.precision.toFixed(3)}.`,
     { x: M, y: 4.3, w: 6.6, h: 1.1, fontSize: 13, color: C.text1, isTextBox: true, margin: 0, objectName: "cm-read" }
   );
@@ -653,7 +653,7 @@ function hdr(cells) {
   );
 
   s.addText(
-    `Pooled F1 is ${D.strata.all_pooled_f1.toFixed(3)} but ${D.strata.zero_f1_pct}% of tiles score exactly zero — ` +
+    `Pooled F1 is ${D.strata.all_pooled_f1.toFixed(3)} but ${D.strata.zero_f1_pct}% of tiles score exactly zero: ` +
     `not a contradiction, since ${D.strata.empty_n} of ${D.locked.n_tiles} tiles contain no change at all.`,
     { x: M, y: 3.15, w: 7.2, h: 0.6, fontSize: 13, italic: true, color: THEME.colors.accent4,
       isTextBox: true, margin: 0, objectName: "pool-note" }
@@ -716,7 +716,7 @@ function hdr(cells) {
   });
   s.addText(
     [
-      { text: "The comparison was fair by construction — zero tuning on any arm", options: { bullet: { indent: 14 }, breakLine: true } },
+      { text: "The comparison was fair by construction: zero tuning on any arm", options: { bullet: { indent: 14 }, breakLine: true } },
       { text: "The test split was frozen before results and scored once", options: { bullet: { indent: 14 }, breakLine: true } },
       { text: "Stratified analysis shows precisely where the number comes from", options: { bullet: { indent: 14 }, breakLine: true } },
       { text: "Every figure traces to an artifact in the public repo", options: { bullet: { indent: 14 } } },
@@ -802,11 +802,11 @@ function backup(title) {
     { x: M + 6.45, y: 1.82, w: 5.4, h: 1.5, fontSize: 13.5, color: C.text1, isTextBox: true, margin: 0, objectName: "u2t" });
 
   bullets(s, [
-    "The seed effect on the weaker arm is roughly 5× the test-sampling effect — that is why we ran three seeds rather than one run with an interval",
+    "The seed effect on the weaker arm is roughly 5× the test-sampling effect, which is why we ran three seeds rather than one run with an interval",
     "Three seeds give limited statistical evidence, so we ran no significance test and claim no significance",
     "All principal and ablation cells have three seeds; the extra seeds ran on a second GPU",
   ], { x: M, y: 3.9, w: W - 2 * M, h: 2.0, fontSize: 14, objectName: "unc-b" });
-  s.addNotes("Q&A backup. If asked 'is the difference significant?' — the answer is we do not claim significance, and here is why.");
+  s.addNotes("Q&A backup. If asked 'is the difference significant?', the answer is we do not claim significance, and here is why.");
 }
 
 {
@@ -828,7 +828,7 @@ function backup(title) {
   );
   bullets(s, [
     "Two scoring defects were found in internal review and fixed before the locked read: post-training analyses ran on last-epoch rather than best-epoch weights, and the reference baseline's accuracy omitted true negatives",
-    `Threshold caveat: the sweep grid is ${D.threshold_grid.low}–${D.threshold_grid.high} and the F1 argmax lands on the grid floor in ${D.threshold_grid.floor_hits} of ${D.threshold_grid.n_runs} runs (${D.threshold_grid.legacy_floor_hits} are legacy last-epoch sweeps), so we quote no tuned threshold — the reported numbers use the pre-registered 0.5`,
+    `Threshold caveat: the sweep grid is ${D.threshold_grid.low}–${D.threshold_grid.high} and the F1 argmax lands on the grid floor in ${D.threshold_grid.floor_hits} of ${D.threshold_grid.n_runs} runs (${D.threshold_grid.legacy_floor_hits} are legacy last-epoch sweeps), so we quote no tuned threshold; the reported numbers use the pre-registered 0.5`,
   ], { x: M, y: 4.5, w: W - 2 * M, h: 1.6, fontSize: 13, objectName: "cc-b" });
   s.addNotes("Q&A backup. Use if asked how we know the pipeline is right, or why we did not tune the threshold.");
 }
@@ -855,7 +855,7 @@ function backup(title) {
     "Not that Siamese designs are inferior in general",
     "Not that BCE+Dice is a bad objective",
     "No statistical significance for any comparison",
-    "No deployment, surveillance or enforcement use — 19% false alarms, and a missed detection is not evidence nothing was built",
+    "No deployment, surveillance or enforcement use: 19% false alarms, and a missed detection is not evidence nothing was built",
   ], { x: M + 6.45, y: 1.85, w: 5.4, h: 3.6, fontSize: 13.5, objectName: "l2b" });
   s.addNotes("Q&A backup. Knowing the limits of your own result is worth marks; say these plainly if challenged.");
 }

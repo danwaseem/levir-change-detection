@@ -55,7 +55,7 @@ None for locked test F1/IoU, abs-diff **F1**, or the nine `full_*` **best_val_f1
 | Field in `results/experiments/full_*/summary.json` | Trust for report claims? | Note |
 | --- | --- | --- |
 | `best_val_f1`, `val_precision`, `val_recall`, `val_iou`, `val_boundary_f1` | Yes | Match best epoch in that run’s `metrics.csv` |
-| `threshold_sweep`, embedded `per_image_val_summary`, embedded `failure_summary` | No (legacy runs) | Labeled `secondary_artifacts_source: last_epoch_weights` — computed after early stop, before the best-checkpoint reload fix |
+| `threshold_sweep`, embedded `per_image_val_summary`, embedded `failure_summary` | No (legacy runs) | Labeled `secondary_artifacts_source: last_epoch_weights`, computed after early stop, before the best-checkpoint reload fix |
 | Locked-test `failure_summary` / `error_strata.json` | Yes | Scored from listed `best_model.pt` |
 | Abs-diff `f1` / `iou` / `precision` / `recall` | Yes | Unchanged by the tn fix |
 | Abs-diff `accuracy` / `tn` | Yes (after fix) | Older copies had `tn=0` so accuracy wrongly equaled IoU; current file has real `tn` |

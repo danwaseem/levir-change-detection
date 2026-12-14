@@ -1,4 +1,4 @@
-# Individual contribution statement — Rajesh Paruchuri
+# Individual contribution statement: Rajesh Paruchuri
 
 **Team:** BuildSafe Vision · DATA 255 Fall 2026
 

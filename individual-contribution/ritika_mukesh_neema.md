@@ -1,4 +1,4 @@
-# Individual contribution statement — Ritika Mukesh Neema
+# Individual contribution statement: Ritika Mukesh Neema
 
 **Team:** BuildSafe Vision · DATA 255 Fall 2026
 
