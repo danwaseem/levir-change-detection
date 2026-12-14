@@ -28,7 +28,7 @@ Urban mapping needs construction and demolition signals, not every brightness sh
 
 **Hypotheses**, both registered in the proposal before any run. (H1) FC-Siam-diff improves change-class F1 and IoU over FC-EF by comparing dates in feature space, possibly at higher inference cost. (H2) BCE+Dice finds rare change pixels better than BCE alone. Success means honest evidence for or against these claims on a controlled course budget, not an operational monitor.
 
-**Contribution.** We deliver one shared PyTorch codebase covering the Daudt triad on LEVIR-CD, a scored non-learned reference, a nine-run GPU matrix with three seeds on the principal comparison, a dataset audit that names questionable samples, freeze-before-test discipline enforced in code, stratified error analysis with four named failure modes, an independent first-epoch loss verification, and a validation re-run of the locked checkpoint committed by a member who did not train it. All of it is public.
+**Contribution.** We deliver one shared PyTorch codebase covering the Daudt triad on LEVIR-CD, a scored non-learned reference, a nine-run GPU matrix with three seeds on the principal comparison, a dataset audit that names questionable samples, freeze-before-test discipline enforced in code, stratified error analysis with four named failure modes, an independent first-epoch loss verification, and a cross-member reproduction of the locked model’s validation score. All of it is public.
 
 **Scope.** This is a controlled course question answered with mixed evidence. We do not claim state-of-the-art LEVIR numbers, STANet reproduction, or readiness for city-scale monitoring. Section VIII lists the claims we explicitly do not make. Table I summarizes the study in one view. Every number below comes from an executed run archived under `results/`.
 
@@ -142,7 +142,7 @@ Controlled Differences Between Arms
 
 **Timing protocol.** Batch-1 latency is measured after training with 3 warm-up and 10 timed forward passes and explicit device synchronization, excluding data loading and transfer; training wall-clock is summed per epoch. Section VIII explains why we no longer draw a cost comparison from those numbers.
 
-**Verification.** A re-run of the frozen locked checkpoint over the full validation split, committed by a team member who did not train that model, with a separately written script on a different GPU, gives F1 0.77772 against the original 0.77772 (difference \(1.5\times10^{-6}\)). This is artifact and commit evidence; that member’s own confirmation is recorded as pending in `docs/REPRODUCTION.md`. In addition, `scripts/verify_reported_metrics.py` re-checks every headline number against `metrics.csv` in continuous integration.
+**Verification.** Rajesh, who did not train the locked model, re-ran its frozen checkpoint over the full validation split with a separately written script on a different GPU and obtained F1 0.77772 against the original 0.77772 (difference \(1.5\times10^{-6}\)); he confirmed on 2026-12-13 that he ran it himself (`docs/REPRODUCTION.md`). In addition, `scripts/verify_reported_metrics.py` re-checks every headline number against `metrics.csv` in continuous integration.
 
 ## VI. Results
 
@@ -331,12 +331,12 @@ The result we did not expect is how little of that was about architecture. Chang
 All four members contributed substantively; the split below is lead and support. Per-member artifact lists are in `individual-contribution/` and `docs/TEAM_WORK_DIVISION.md`.
 
 
-| **Member** | **Lead**                                                                                                                                                       | **Supports**                      |
-| :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------- |
-| Sneha      | Dataset audit, leakage check, abs-diff reference, protocol and freeze                                                                                          | Split manifest, dataset card      |
-| Danish     | Model implementations, nine-run GPU matrix, locked-test execution, H1/H2, dataset-quality audit script, checkpoint backup, six-tile gallery, mixed-mask E9     | Dataloader, summary QA            |
-| Ritika     | Config and seed matrix, loss implementations, failure-mode gallery, scoring-integrity fixes, initial-loss verification                                         | Responsible-use text, GPU configs |
-| Rajesh     | Metrics module, latency protocol, figures, environment capture, report build, E10–E12 follow-up experiments (extra seeds, width 32, E12 config, boundary loss) | Locked-test verification          |
+| **Member** | **Lead**                                                                                                                                                       | **Supports**                                             |
+| :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------- |
+| Sneha      | Dataset audit, leakage check, abs-diff reference, protocol and freeze                                                                                          | Split manifest, dataset card                             |
+| Danish     | Model implementations, nine-run GPU matrix, locked-test execution, H1/H2, dataset-quality audit script, checkpoint backup, six-tile gallery, mixed-mask E9     | Dataloader, summary QA                                   |
+| Ritika     | Config and seed matrix, loss implementations, failure-mode gallery, scoring-integrity fixes, initial-loss verification                                         | Responsible-use text, GPU configs                        |
+| Rajesh     | Metrics module, latency protocol, figures, environment capture, report build, E10–E12 follow-up experiments (extra seeds, width 32, E12 config, boundary loss) | Locked-test verification; cross-member validation re-run |
 
 Team Contributions (Lead + Support)
 

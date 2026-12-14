@@ -334,7 +334,8 @@ def main() -> int:
         "reproduction": {"original_val_f1": round(bce1511_raw, 5),
                          "reproduced_val_f1": round(e12_eval["tiled_f1"], 5),
                          "abs_diff": float(f"{abs(e12_eval['tiled_f1'] - bce1511_raw):.1e}"),
-                         "by": "Rajesh Paruchuri (commit 1bdc94b), scripts/run_pending.py E12-eval"},
+                         "by": "Rajesh Paruchuri (commit 1bdc94b), scripts/run_pending.py E12-eval",
+                         "confirmed": "2026-12-13, Rajesh confirmed he ran it himself"},
         "audit": None if hash_audit is None else {
             "identical_empty_masks": hash_audit["duplicate_label_groups"][0]["count"],
             "identical_empty_per_split": hash_audit["duplicate_label_groups"][0]["per_split"],

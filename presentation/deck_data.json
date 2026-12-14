@@ -428,7 +428,8 @@
     "original_val_f1": 0.77772,
     "reproduced_val_f1": 0.77772,
     "abs_diff": 1.5e-06,
-    "by": "Rajesh Paruchuri (commit 1bdc94b), scripts/run_pending.py E12-eval"
+    "by": "Rajesh Paruchuri (commit 1bdc94b), scripts/run_pending.py E12-eval",
+    "confirmed": "2026-12-13, Rajesh confirmed he ran it himself"
   },
   "audit": {
     "identical_empty_masks": 65,

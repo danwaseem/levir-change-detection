@@ -70,6 +70,8 @@ Full checklist and cross-review pairs: [`docs/TEAM_WORK_DIVISION.md`](docs/TEAM_
 | Locked test (FC-EF BCE, seed 1511) | Done, test F1 **0.780** (one scoring run; later artifact reads and the six-tile gallery are verification only) |
 | Locked-test error strata + bootstrap CI | Done: `error_strata.json` / report Table VI |
 | Artifact metric verifier (no GPU) | Done: `scripts/verify_reported_metrics.py` |
+| Cross-member reproduction | Done: Rajesh re-ran the frozen locked checkpoint on validation (F1 0.77772 vs 0.77772), confirmed 2026-12-13; see [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md) |
+| Unit tests | 25 passed, 1 skipped, 0 failed (Danish's machine, 2026-12-13) |
 | Leakage audit | Stem overlap = 0. Geographic leakage **unresolved** (no coordinates in our copy). 65 byte-identical empty masks appear in all three splits (47 / 8 / 10) |
 | Report write-up + figures | Done |
 | Assistance disclosure | Done: Claude and ChatGPT, see the report's Assistance Disclosure |

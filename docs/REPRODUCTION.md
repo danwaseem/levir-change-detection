@@ -6,7 +6,7 @@
 **Metrics / tables / reproduction (+ locked-test verify):** Rajesh Paruchuri  
 **Initial record:** 2026-11-18  
 **Re-verified:** 2026-11-18 (Rajesh on clean `main`)  
-*Note (2026-12-13): this line and the 2026-11-18 sign-off were committed by Sneha; git shows no commit by Rajesh before 2026-11-29. Rajesh to confirm he ran these commands on that date.*
+*Note (2026-12-13): this line and the 2026-11-18 sign-off were committed by Sneha; git shows no commit by Rajesh before 2026-11-29. Rajesh to confirm he ran these commands on that date. His 2026-12-13 confirmation below covers the validation re-run only, not this 2026-11-18 check.*
 **Scoring-integrity follow-up:** 2026-11-23 (secondary-field labels + stronger verifier on `main`)
 
 This check does **not** require full retraining. It verifies that reported numbers match on-disk artifacts.
@@ -83,7 +83,7 @@ Scope: the ten completed follow-up runs (RTX 5080 Laptop GPU, torch 2.11.0+cu128
 Commands run (Linux VM, Python 3.10, CPU torch 2.14.1):
 
 ```bash
-PYTHONPATH=src python -m pytest -q          # 24 passed, 1 skipped, 1 failed
+PYTHONPATH=src python -m pytest -q          # VM: 24 passed, 1 skipped, 1 failed (disk space, see below)
 python scripts/verify_reported_metrics.py   # 50 OK lines, exit 0, no FAIL
 python scripts/summarize_seeds.py           # sample SD (n-1): reproduces every mean and SD in the report
 python scripts/make_report_figures.py       # regenerates the four report charts from saved summaries
@@ -91,6 +91,8 @@ python report/sync_markdown.py              # regenerates report/report.md from 
 ```
 
 Failed check, reported as is: `tests/test_smoke_models.py::test_ensure_manifest_downloads_when_missing` fails on this VM with `OSError` because it needs about 5 GB free and the VM had 3.4 GB. Root cause confirmed: `download_levir` in `src/levir_cd/audit.py` refuses to start when `shutil.disk_usage(dest).free` is under 5 GB, even though the test serves tiny fake zips. With only free-space reporting patched by a throwaway pytest plugin outside the repo, the same test passed (1 passed); without it, it failed. The test was not modified. To retry on a machine with at least 5 GB free in the temp folder: `PYTHONPATH=src python -m pytest -q tests/test_smoke_models.py::test_ensure_manifest_downloads_when_missing --basetemp="$HOME/pytest-levir-tmp"`.
+
+**Resolved locally (2026-12-13):** Danish ran the full suite on his own machine: 25 passed, 1 skipped, 0 failed, including this test. No test was modified.
 
 Values re-derived from artifacts (match the report): FC-EF 0.718 ± 0.014, FC-Siam-diff 0.543 ± 0.055, FC-Siam-conc 0.763 ± 0.020 (BCE+Dice, aug, seeds 1511/42/123); FC-EF BCE 0.770 ± 0.022; no-aug 0.761 ± 0.034; gaps 0.052 (BCE vs BCE+Dice) and 0.043 (no-aug vs aug); E12 val F1 0.866 (+0.088 vs the seed-1511 BCE run, +0.096 vs the three-seed BCE mean); E11 width 16 to 32 at seed 1511: FC-EF 0.702 to 0.764, Siam-diff 0.503 to 0.530, Siam-conc 0.773 to 0.772. Locked-test files and `results/pending/` were not modified.
 
@@ -115,13 +117,13 @@ Batch-1 latency uses 3 warm-up and 10 timed forward passes with device synchroni
 
 **Requirement:** at least one evaluation result reproduced by a member who did not author that component.
 
-### Artifact evidence: locked model's validation F1 re-run in a non-author's commit (teammate confirmation pending)
+### Completed: locked model's validation F1, reproduced by Rajesh (confirmed 2026-12-13)
 
 | Field | Value |
 | --- | --- |
 | Result reproduced | Validation change-class F1 of the locked FC-EF+BCE checkpoint (seed 1511, best epoch 13) |
 | Component author | Danish Waseem trained the run on the RTX 4090 (`da5f985`, 2026-11-08) using the training loop in `src/levir_cd/train.py` |
-| Committed by | Rajesh Paruchuri, who did not train this model. This is commit evidence only: commit `1bdc94b` (Rajesh, 2026-12-13) adds `results/pending/e12_eval.json` and the code in `scripts/run_pending.py` (`run_e12_eval`) |
+| Reproducer | Rajesh Paruchuri, who did not train this model. He confirmed to Danish by text message on 2026-12-13 that he ran this step himself. Commit `1bdc94b` (Rajesh, 2026-12-13) adds `results/pending/e12_eval.json` and the code in `scripts/run_pending.py` (`run_e12_eval`) |
 | Command | `python scripts/run_pending.py` (the E12-eval step, `run_e12_eval`) |
 | Configuration | Checkpoint `results/experiments/full_unet_bce_aug_seed1511_tile256/best_model.pt`; 64 validation pairs; 16 non-overlapping 256x256 tiles per pair; pixels /255; sigmoid; threshold 0.5; masks >=128; TP/FP/FN pooled. The prediction loop is separate code from the training loop's evaluation |
 | Hardware | RTX 5080 Laptop GPU (recorded in `e12_eval.json`), not the original RTX 4090 |
@@ -130,7 +132,7 @@ Batch-1 latency uses 3 warm-up and 10 timed forward passes with device synchroni
 | Discrepancy | 1.5e-6 absolute, consistent with GPU floating-point differences. No other discrepancy |
 | Not covered | The locked **test** score was not re-run (by design). Training was not reproduced |
 
-**Not yet confirmed:** that Rajesh personally ran this step. The attribution above comes from git authorship of the result file and script, not from his confirmation. Rajesh should confirm in the PR (who ran it, on which machine, and when); until then, treat this as artifact evidence, not a confirmed teammate reproduction.
+**Confirmation:** on 2026-12-13 Rajesh confirmed to Danish by text message that he personally ran this validation re-evaluation of Danish's frozen checkpoint. This confirmation covers this re-run only; it does not confirm the 2026-11-18 sign-off below.
 
 ### Supporting (not a forward pass)
 
@@ -142,7 +144,7 @@ Batch-1 latency uses 3 warm-up and 10 timed forward passes with device synchroni
 Neither trained the locked model nor wrote `run_pending.py`. Validation only; the test split is never read.
 
 ```bash
-git fetch origin && git checkout docs/final-submission-corrections
+git checkout main && git pull --ff-only
 python -m pip install -r requirements.txt
 # get best_model.pt for full_unet_bce_aug_seed1511_tile256 from the Drive backup (link above)
 # and place it at results/experiments/full_unet_bce_aug_seed1511_tile256/best_model.pt
